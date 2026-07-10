@@ -1,0 +1,131 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000001 /* FoodLensApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* FoodLensApp.swift */; };
+		100000000000000000000002 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppContainer.swift */; };
+		100000000000000000000003 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* RootView.swift */; };
+		100000000000000000000004 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* DesignTokens.swift */; };
+		100000000000000000000005 /* AppCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* AppCard.swift */; };
+		100000000000000000000006 /* StatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* StatusView.swift */; };
+		100000000000000000000007 /* NutritionProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* NutritionProgressView.swift */; };
+		100000000000000000000008 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* TodayView.swift */; };
+		100000000000000000000009 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* HistoryView.swift */; };
+		10000000000000000000000A /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* StatisticsView.swift */; };
+		10000000000000000000000B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* SettingsView.swift */; };
+		10000000000000000000000C /* DomainTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* DomainTypes.swift */; };
+		10000000000000000000000D /* NutritionValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* NutritionValues.swift */; };
+		10000000000000000000000E /* PersistentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000013 /* PersistentModels.swift */; };
+		10000000000000000000000F /* SchemaV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* SchemaV1.swift */; };
+		100000000000000000000010 /* ModelContainerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000015 /* ModelContainerFactory.swift */; };
+		100000000000000000000011 /* Repositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* Repositories.swift */; };
+		100000000000000000000012 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* PreviewData.swift */; };
+		100000000000000000000013 /* NutritionValuesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* NutritionValuesTests.swift */; };
+		100000000000000000000014 /* LocalDayKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000019 /* LocalDayKeyTests.swift */; };
+		100000000000000000000015 /* SwiftDataRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001A /* SwiftDataRepositoryTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000001 /* FoodLensApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLensApp.swift; sourceTree = "<group>"; };
+		200000000000000000000002 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
+		200000000000000000000003 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		200000000000000000000004 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		200000000000000000000005 /* AppCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCard.swift; sourceTree = "<group>"; };
+		200000000000000000000006 /* StatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusView.swift; sourceTree = "<group>"; };
+		200000000000000000000007 /* NutritionProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionProgressView.swift; sourceTree = "<group>"; };
+		200000000000000000000008 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		200000000000000000000009 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		20000000000000000000000A /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
+		20000000000000000000000B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		20000000000000000000000C /* FoodLens.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FoodLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20000000000000000000000D /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		20000000000000000000000E /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		20000000000000000000000F /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		200000000000000000000010 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		200000000000000000000011 /* DomainTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTypes.swift; sourceTree = "<group>"; };
+		200000000000000000000012 /* NutritionValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionValues.swift; sourceTree = "<group>"; };
+		200000000000000000000013 /* PersistentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistentModels.swift; sourceTree = "<group>"; };
+		200000000000000000000014 /* SchemaV1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaV1.swift; sourceTree = "<group>"; };
+		200000000000000000000015 /* ModelContainerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelContainerFactory.swift; sourceTree = "<group>"; };
+		200000000000000000000016 /* Repositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Repositories.swift; sourceTree = "<group>"; };
+		200000000000000000000017 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
+		200000000000000000000018 /* NutritionValuesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionValuesTests.swift; sourceTree = "<group>"; };
+		200000000000000000000019 /* LocalDayKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDayKeyTests.swift; sourceTree = "<group>"; };
+		20000000000000000000001A /* SwiftDataRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataRepositoryTests.swift; sourceTree = "<group>"; };
+		20000000000000000000001B /* FoodLensTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FoodLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000001 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 600000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = 500000000000000000000001; remoteInfo = FoodLens; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		300000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		300000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		400000000000000000000001 = {isa = PBXGroup; children = (400000000000000000000002 /* FoodLens */, 400000000000000000000012 /* FoodLensTests */, 40000000000000000000000B /* Config */, 40000000000000000000000C /* Products */); sourceTree = "<group>"; };
+		400000000000000000000002 /* FoodLens */ = {isa = PBXGroup; children = (400000000000000000000003 /* App */, 400000000000000000000004 /* Core */, 400000000000000000000010 /* Data */, 400000000000000000000007 /* Features */, 400000000000000000000011 /* PreviewContent */); path = FoodLens; sourceTree = "<group>"; };
+		400000000000000000000003 /* App */ = {isa = PBXGroup; children = (200000000000000000000001, 200000000000000000000002, 200000000000000000000003); path = App; sourceTree = "<group>"; };
+		400000000000000000000004 /* Core */ = {isa = PBXGroup; children = (400000000000000000000005 /* DesignSystem */, 400000000000000000000006 /* Components */, 40000000000000000000000E /* Domain */, 40000000000000000000000F /* Persistence */); path = Core; sourceTree = "<group>"; };
+		400000000000000000000005 /* DesignSystem */ = {isa = PBXGroup; children = (200000000000000000000004); path = DesignSystem; sourceTree = "<group>"; };
+		400000000000000000000006 /* Components */ = {isa = PBXGroup; children = (200000000000000000000005, 200000000000000000000006, 200000000000000000000007); path = Components; sourceTree = "<group>"; };
+		400000000000000000000007 /* Features */ = {isa = PBXGroup; children = (400000000000000000000008 /* Today */, 400000000000000000000009 /* History */, 40000000000000000000000A /* Statistics */, 40000000000000000000000D /* Settings */); path = Features; sourceTree = "<group>"; };
+		400000000000000000000008 /* Today */ = {isa = PBXGroup; children = (200000000000000000000008); path = Today; sourceTree = "<group>"; };
+		400000000000000000000009 /* History */ = {isa = PBXGroup; children = (200000000000000000000009); path = History; sourceTree = "<group>"; };
+		40000000000000000000000A /* Statistics */ = {isa = PBXGroup; children = (20000000000000000000000A); path = Statistics; sourceTree = "<group>"; };
+		40000000000000000000000B /* Config */ = {isa = PBXGroup; children = (20000000000000000000000D, 20000000000000000000000E, 20000000000000000000000F, 200000000000000000000010); path = Config; sourceTree = "<group>"; };
+		40000000000000000000000C /* Products */ = {isa = PBXGroup; children = (20000000000000000000000C /* FoodLens.app */, 20000000000000000000001B /* FoodLensTests.xctest */); name = Products; sourceTree = "<group>"; };
+		40000000000000000000000D /* Settings */ = {isa = PBXGroup; children = (20000000000000000000000B); path = Settings; sourceTree = "<group>"; };
+		40000000000000000000000E /* Domain */ = {isa = PBXGroup; children = (200000000000000000000011, 200000000000000000000012); path = Domain; sourceTree = "<group>"; };
+		40000000000000000000000F /* Persistence */ = {isa = PBXGroup; children = (200000000000000000000013, 200000000000000000000014, 200000000000000000000015); path = Persistence; sourceTree = "<group>"; };
+		400000000000000000000010 /* Data */ = {isa = PBXGroup; children = (200000000000000000000016); path = Data; sourceTree = "<group>"; };
+		400000000000000000000011 /* PreviewContent */ = {isa = PBXGroup; children = (200000000000000000000017); path = PreviewContent; sourceTree = "<group>"; };
+		400000000000000000000012 /* FoodLensTests */ = {isa = PBXGroup; children = (200000000000000000000018, 200000000000000000000019, 20000000000000000000001A); path = FoodLensTests; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		500000000000000000000001 /* FoodLens */ = {isa = PBXNativeTarget; buildConfigurationList = 900000000000000000000002 /* Build configuration list for PBXNativeTarget */; buildPhases = (700000000000000000000001 /* Sources */, 300000000000000000000001 /* Frameworks */, 700000000000000000000002 /* Resources */); buildRules = (); dependencies = (); name = FoodLens; productName = FoodLens; productReference = 20000000000000000000000C /* FoodLens.app */; productType = "com.apple.product-type.application"; };
+		500000000000000000000002 /* FoodLensTests */ = {isa = PBXNativeTarget; buildConfigurationList = 900000000000000000000003 /* Build configuration list for PBXNativeTarget */; buildPhases = (700000000000000000000003 /* Sources */, 300000000000000000000002 /* Frameworks */, 700000000000000000000004 /* Resources */); buildRules = (); dependencies = (B00000000000000000000001 /* PBXTargetDependency */); name = FoodLensTests; productName = FoodLensTests; productReference = 20000000000000000000001B /* FoodLensTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		600000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2660; LastUpgradeCheck = 2660; TargetAttributes = {500000000000000000000001 = {CreatedOnToolsVersion = 26.6; }; 500000000000000000000002 = {CreatedOnToolsVersion = 26.6; TestTargetID = 500000000000000000000001; }; }; }; buildConfigurationList = 900000000000000000000001 /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = ko; hasScannedForEncodings = 0; knownRegions = (ko, Base); mainGroup = 400000000000000000000001; productRefGroup = 40000000000000000000000C /* Products */; projectDirPath = ""; projectRoot = ""; targets = (500000000000000000000001 /* FoodLens */, 500000000000000000000002 /* FoodLensTests */); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		700000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		700000000000000000000004 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		700000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000001, 100000000000000000000002, 100000000000000000000003, 100000000000000000000004, 100000000000000000000005, 100000000000000000000006, 100000000000000000000007, 100000000000000000000008, 100000000000000000000009, 10000000000000000000000A, 10000000000000000000000B, 10000000000000000000000C, 10000000000000000000000D, 10000000000000000000000E, 10000000000000000000000F, 100000000000000000000010, 100000000000000000000011, 100000000000000000000012); runOnlyForDeploymentPostprocessing = 0; };
+		700000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000013, 100000000000000000000014, 100000000000000000000015); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		800000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; GCC_C_LANGUAGE_STANDARD = gnu17; GCC_OPTIMIZATION_LEVEL = 0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; }; name = Debug; };
+		800000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; GCC_C_LANGUAGE_STANDARD = gnu17; MTL_ENABLE_DEBUG_INFO = NO; SDKROOT = iphoneos; VALIDATE_PRODUCT = YES; }; name = Release; };
+		800000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; baseConfigurationReference = 20000000000000000000000E /* Debug.xcconfig */; buildSettings = {GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = FoodLens; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		800000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; baseConfigurationReference = 20000000000000000000000F /* Release.xcconfig */; buildSettings = {GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = FoodLens; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		800000000000000000000005 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.FoodLensTests; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FoodLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FoodLens"; }; name = Debug; };
+		800000000000000000000006 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.FoodLensTests; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FoodLens.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FoodLens"; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		900000000000000000000001 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (800000000000000000000001 /* Debug */, 800000000000000000000002 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		900000000000000000000002 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (800000000000000000000003 /* Debug */, 800000000000000000000004 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		900000000000000000000003 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (800000000000000000000005 /* Debug */, 800000000000000000000006 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin PBXTargetDependency section */
+		B00000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 500000000000000000000001 /* FoodLens */; targetProxy = A00000000000000000000001 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+	};
+	rootObject = 600000000000000000000001 /* Project object */;
+}
