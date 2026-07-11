@@ -1,7 +1,17 @@
+import Foundation
 import SwiftData
 
 @MainActor
 enum PreviewData {
+    static var sampleMeal: MealEntry {
+        let descriptor = FetchDescriptor<MealEntry>(sortBy: [SortDescriptor(\.eatenAt)])
+        let meals = try? container.mainContext.fetch(descriptor)
+        guard let meal = meals?.first else {
+            fatalError("Preview meal is missing")
+        }
+        return meal
+    }
+
     static let emptyContainer: ModelContainer = {
         do {
             return try ModelContainerFactory.makeInMemory()

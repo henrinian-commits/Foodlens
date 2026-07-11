@@ -86,6 +86,55 @@ struct DailyNutritionSummary: Hashable, Sendable {
         self.target = target
         self.mealCount = max(mealCount, 0)
     }
+
+    var remaining: NutritionFacts? {
+        target.map {
+            NutritionFacts(
+                energyKcal: max($0.energyKcal - total.energyKcal, 0),
+                carbohydrateGrams: max($0.carbohydrateGrams - total.carbohydrateGrams, 0),
+                proteinGrams: max($0.proteinGrams - total.proteinGrams, 0),
+                fatGrams: max($0.fatGrams - total.fatGrams, 0)
+            )
+        }
+    }
+
+    var excess: NutritionFacts? {
+        target.map {
+            NutritionFacts(
+                energyKcal: max(total.energyKcal - $0.energyKcal, 0),
+                carbohydrateGrams: max(total.carbohydrateGrams - $0.carbohydrateGrams, 0),
+                proteinGrams: max(total.proteinGrams - $0.proteinGrams, 0),
+                fatGrams: max(total.fatGrams - $0.fatGrams, 0)
+            )
+        }
+    }
+
+    var energyProgress: Double? {
+        guard let target, target.energyKcal > 0 else { return nil }
+        return total.energyKcal / target.energyKcal
+    }
+}
+
+enum DailyNutritionCalculator {
+    static func calculate(
+        for date: Date,
+        meals: [MealEntry],
+        goal: NutritionGoal?,
+        calendar: Calendar = .autoupdatingCurrent,
+        timeZone: TimeZone = .autoupdatingCurrent
+    ) -> DailyNutritionSummary {
+        let dayKey = LocalDayKey.make(for: date, calendar: calendar, timeZone: timeZone)
+        let dayMeals = meals.filter { $0.localDayKey == dayKey }
+        let total = dayMeals.reduce(NutritionFacts.zero) {
+            $0.adding($1.nutritionTotal)
+        }
+        return DailyNutritionSummary(
+            localDayKey: dayKey,
+            total: total,
+            target: goal?.target,
+            mealCount: dayMeals.count
+        )
+    }
 }
 
 struct WeeklyNutritionSummary: Hashable, Sendable {
@@ -115,4 +164,3 @@ struct WeeklyNutritionSummary: Hashable, Sendable {
         self.mostFrequentFoodName = mostFrequentFoodName
     }
 }
-

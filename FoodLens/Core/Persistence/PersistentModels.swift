@@ -225,6 +225,19 @@ final class MealEntry {
         updatedAt = now
     }
 
+    func updateDetails(
+        mealType: MealType,
+        eatenAt: Date,
+        note: String,
+        calendar: Calendar = .autoupdatingCurrent,
+        timeZone: TimeZone = .autoupdatingCurrent,
+        now: Date = .now
+    ) {
+        mealTypeRawValue = mealType.rawValue
+        self.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        updateDate(eatenAt, calendar: calendar, timeZone: timeZone, now: now)
+    }
+
     func addFood(_ food: FoodEntry, now: Date = .now) {
         guard !foods.contains(where: { $0.id == food.id }) else { return }
         foods.append(food)
@@ -337,6 +350,14 @@ final class FoodEntry {
         portionUnitRawValue = portion.unit.rawValue
         servingCount = portion.count
         servingDescription = portion.servingDescription
+        isUserEdited = true
+        updatedAt = now
+    }
+
+    func updateName(_ name: String, now: Date = .now) {
+        let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return }
+        self.name = cleaned
         isUserEdited = true
         updatedAt = now
     }

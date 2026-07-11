@@ -24,7 +24,10 @@ protocol MealRepository: AnyObject {
         timeZone: TimeZone
     ) throws -> [MealEntry]
     func insertMeal(_ meal: MealEntry) throws
+    func insertFood(_ food: FoodEntry, into meal: MealEntry) throws
     func deleteMeal(_ meal: MealEntry) throws
+    func deleteFood(_ food: FoodEntry, from meal: MealEntry) throws
+    func saveChanges() throws
 }
 
 @MainActor
@@ -112,8 +115,23 @@ final class SwiftDataRepository:
         try modelContext.save()
     }
 
+    func insertFood(_ food: FoodEntry, into meal: MealEntry) throws {
+        modelContext.insert(food)
+        meal.addFood(food)
+        try modelContext.save()
+    }
+
     func deleteMeal(_ meal: MealEntry) throws {
         modelContext.delete(meal)
+        try modelContext.save()
+    }
+
+    func deleteFood(_ food: FoodEntry, from meal: MealEntry) throws {
+        meal.removeFood(food)
+        modelContext.delete(food)
+        if meal.foods.isEmpty {
+            modelContext.delete(meal)
+        }
         try modelContext.save()
     }
 

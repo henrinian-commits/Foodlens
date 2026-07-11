@@ -33,6 +33,13 @@
 		100000000000000000000019 /* NutritionGoalCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001F /* NutritionGoalCalculatorTests.swift */; };
 		10000000000000000000001A /* OnboardingFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* OnboardingFlowTests.swift */; };
 		10000000000000000000001B /* TodayNutritionPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000021 /* TodayNutritionPresentationTests.swift */; };
+		10000000000000000000001C /* FoodEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* FoodEditorViewModel.swift */; };
+		10000000000000000000001D /* FoodEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* FoodEditorView.swift */; };
+		10000000000000000000001E /* MealCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000024 /* MealCardView.swift */; };
+		10000000000000000000001F /* MealEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* MealEditorView.swift */; };
+		100000000000000000000020 /* DailyNutritionSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000026 /* DailyNutritionSummaryView.swift */; };
+		100000000000000000000021 /* DailyNutritionCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000027 /* DailyNutritionCalculatorTests.swift */; };
+		100000000000000000000022 /* MealEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000028 /* MealEditingTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -69,6 +76,13 @@
 		20000000000000000000001F /* NutritionGoalCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionGoalCalculatorTests.swift; sourceTree = "<group>"; };
 		200000000000000000000020 /* OnboardingFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowTests.swift; sourceTree = "<group>"; };
 		200000000000000000000021 /* TodayNutritionPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNutritionPresentationTests.swift; sourceTree = "<group>"; };
+		200000000000000000000022 /* FoodEditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEditorViewModel.swift; sourceTree = "<group>"; };
+		200000000000000000000023 /* FoodEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEditorView.swift; sourceTree = "<group>"; };
+		200000000000000000000024 /* MealCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealCardView.swift; sourceTree = "<group>"; };
+		200000000000000000000025 /* MealEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealEditorView.swift; sourceTree = "<group>"; };
+		200000000000000000000026 /* DailyNutritionSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyNutritionSummaryView.swift; sourceTree = "<group>"; };
+		200000000000000000000027 /* DailyNutritionCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyNutritionCalculatorTests.swift; sourceTree = "<group>"; };
+		200000000000000000000028 /* MealEditingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealEditingTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,7 +101,7 @@
 		400000000000000000000004 /* Core */ = {isa = PBXGroup; children = (400000000000000000000005 /* DesignSystem */, 400000000000000000000006 /* Components */, 40000000000000000000000E /* Domain */, 40000000000000000000000F /* Persistence */); path = Core; sourceTree = "<group>"; };
 		400000000000000000000005 /* DesignSystem */ = {isa = PBXGroup; children = (200000000000000000000004); path = DesignSystem; sourceTree = "<group>"; };
 		400000000000000000000006 /* Components */ = {isa = PBXGroup; children = (200000000000000000000005, 200000000000000000000006, 200000000000000000000007); path = Components; sourceTree = "<group>"; };
-		400000000000000000000007 /* Features */ = {isa = PBXGroup; children = (400000000000000000000013 /* Onboarding */, 400000000000000000000008 /* Today */, 400000000000000000000009 /* History */, 40000000000000000000000A /* Statistics */, 40000000000000000000000D /* Settings */); path = Features; sourceTree = "<group>"; };
+		400000000000000000000007 /* Features */ = {isa = PBXGroup; children = (400000000000000000000013 /* Onboarding */, 400000000000000000000014 /* Meals */, 400000000000000000000008 /* Today */, 400000000000000000000009 /* History */, 40000000000000000000000A /* Statistics */, 40000000000000000000000D /* Settings */); path = Features; sourceTree = "<group>"; };
 		400000000000000000000008 /* Today */ = {isa = PBXGroup; children = (200000000000000000000008); path = Today; sourceTree = "<group>"; };
 		400000000000000000000009 /* History */ = {isa = PBXGroup; children = (200000000000000000000009); path = History; sourceTree = "<group>"; };
 		40000000000000000000000A /* Statistics */ = {isa = PBXGroup; children = (20000000000000000000000A); path = Statistics; sourceTree = "<group>"; };
@@ -98,8 +112,9 @@
 		40000000000000000000000F /* Persistence */ = {isa = PBXGroup; children = (200000000000000000000013, 200000000000000000000014, 200000000000000000000015); path = Persistence; sourceTree = "<group>"; };
 		400000000000000000000010 /* Data */ = {isa = PBXGroup; children = (200000000000000000000016); path = Data; sourceTree = "<group>"; };
 		400000000000000000000011 /* PreviewContent */ = {isa = PBXGroup; children = (200000000000000000000017); path = PreviewContent; sourceTree = "<group>"; };
-		400000000000000000000012 /* FoodLensTests */ = {isa = PBXGroup; children = (200000000000000000000018, 200000000000000000000019, 20000000000000000000001A, 20000000000000000000001F, 200000000000000000000020, 200000000000000000000021); path = FoodLensTests; sourceTree = "<group>"; };
+		400000000000000000000012 /* FoodLensTests */ = {isa = PBXGroup; children = (200000000000000000000018, 200000000000000000000019, 20000000000000000000001A, 20000000000000000000001F, 200000000000000000000020, 200000000000000000000021, 200000000000000000000027, 200000000000000000000028); path = FoodLensTests; sourceTree = "<group>"; };
 		400000000000000000000013 /* Onboarding */ = {isa = PBXGroup; children = (20000000000000000000001D, 20000000000000000000001E); path = Onboarding; sourceTree = "<group>"; };
+		400000000000000000000014 /* Meals */ = {isa = PBXGroup; children = (200000000000000000000022, 200000000000000000000023, 200000000000000000000024, 200000000000000000000025, 200000000000000000000026); path = Meals; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -117,8 +132,8 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		700000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000001, 100000000000000000000002, 100000000000000000000003, 100000000000000000000004, 100000000000000000000005, 100000000000000000000006, 100000000000000000000007, 100000000000000000000008, 100000000000000000000009, 10000000000000000000000A, 10000000000000000000000B, 10000000000000000000000C, 10000000000000000000000D, 10000000000000000000000E, 10000000000000000000000F, 100000000000000000000010, 100000000000000000000011, 100000000000000000000012, 100000000000000000000016, 100000000000000000000017, 100000000000000000000018); runOnlyForDeploymentPostprocessing = 0; };
-		700000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000013, 100000000000000000000014, 100000000000000000000015, 100000000000000000000019, 10000000000000000000001A, 10000000000000000000001B); runOnlyForDeploymentPostprocessing = 0; };
+		700000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000001, 100000000000000000000002, 100000000000000000000003, 100000000000000000000004, 100000000000000000000005, 100000000000000000000006, 100000000000000000000007, 100000000000000000000008, 100000000000000000000009, 10000000000000000000000A, 10000000000000000000000B, 10000000000000000000000C, 10000000000000000000000D, 10000000000000000000000E, 10000000000000000000000F, 100000000000000000000010, 100000000000000000000011, 100000000000000000000012, 100000000000000000000016, 100000000000000000000017, 100000000000000000000018, 10000000000000000000001C, 10000000000000000000001D, 10000000000000000000001E, 10000000000000000000001F, 100000000000000000000020); runOnlyForDeploymentPostprocessing = 0; };
+		700000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (100000000000000000000013, 100000000000000000000014, 100000000000000000000015, 100000000000000000000019, 10000000000000000000001A, 10000000000000000000001B, 100000000000000000000021, 100000000000000000000022); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
