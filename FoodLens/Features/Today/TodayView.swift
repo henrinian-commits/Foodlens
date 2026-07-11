@@ -41,6 +41,7 @@ struct TodayView: View {
     @State private var foodPendingDeletion: FoodEntry?
     @State private var mealPendingDeletion: MealEntry?
     @State private var errorMessage: String?
+    @State private var isCaptureFlowPresented = false
 
     init(onOpenSettings: @escaping () -> Void = {}) {
         self.onOpenSettings = onOpenSettings
@@ -63,7 +64,7 @@ struct TodayView: View {
                     if summary.mealCount > 0 || currentGoal != nil {
                         DailyNutritionSummaryView(summary: summary)
                     }
-                    addButton
+                    addActions
                     mealSections
                     recentMeals
                 }
@@ -77,6 +78,9 @@ struct TodayView: View {
             }
             .sheet(item: $editingMeal) { meal in
                 MealEditorView(meal: meal, repository: appContainer.repository)
+            }
+            .fullScreenCover(isPresented: $isCaptureFlowPresented) {
+                CaptureFlowView()
             }
             .alert("식사를 삭제할까요?", isPresented: deleteAlert) {
                 Button("취소", role: .cancel) { mealPendingDeletion = nil }
@@ -122,18 +126,30 @@ struct TodayView: View {
         }
     }
 
-    private var addButton: some View {
-        Button {
-            foodEditorPresentation = FoodEditorPresentation(
-                mode: .create(defaultDate: today, existingMeals: todayMeals, preselectedMeal: nil)
-            )
-        } label: {
-            Label("음식 직접 추가", systemImage: "plus.circle.fill")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 48)
+    private var addActions: some View {
+        VStack(spacing: DesignTokens.Spacing.small) {
+            Button {
+                isCaptureFlowPresented = true
+            } label: {
+                Label("음식 사진 분석", systemImage: "camera.viewfinder")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityHint("카메라로 촬영하거나 사진 보관함에서 선택합니다")
+
+            Button {
+                foodEditorPresentation = FoodEditorPresentation(
+                    mode: .create(defaultDate: today, existingMeals: todayMeals, preselectedMeal: nil)
+                )
+            } label: {
+                Label("음식 직접 추가", systemImage: "plus.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityHint("음식과 영양정보를 직접 입력합니다")
         }
-        .buttonStyle(.borderedProminent)
-        .accessibilityHint("음식과 영양정보를 직접 입력합니다")
     }
 
     @ViewBuilder

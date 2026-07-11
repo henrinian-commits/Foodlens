@@ -7,6 +7,7 @@
 - 2단계: SwiftData `SchemaV1` 저장 계층
 - 3단계: 온보딩과 영양 목표 계산
 - 4단계: Today, History, 직접 음식 추가, 편집, 삭제
+- 5단계: 카메라 촬영, 사진 보관함 선택, 이미지 확인과 전처리
 - `MealEntry`와 `FoodEntry` 계층에 맞춘 식사 편집 UX
 
 ## 주요 설계 결정
@@ -20,10 +21,23 @@
 - `MealEntry` 삭제 시 연결된 `FoodEntry`는 cascade 삭제된다.
 - 마지막 `FoodEntry` 삭제 시 빈 `MealEntry`도 삭제한다.
 - 비즈니스 로직과 저장 처리는 View 밖의 도메인, ViewModel, Repository 계층에 둔다.
+- AVFoundation 세션은 `CameraSessionController`의 전용 serial queue에서 관리한다.
+- 사진 선택은 전체 보관함 권한이 필요 없는 `PhotosPicker`를 사용한다.
+- 촬영 도움말의 “다시 보지 않기”는 SwiftData가 아닌 `UserDefaults`에 저장한다.
+- 원본과 전처리 사진은 영구 저장하거나 SwiftData 모델에 연결하지 않는다.
+- `SchemaV1`은 5단계에서 변경하지 않았다.
+
+## 이미지 전처리
+
+- 입력 방향을 실제 픽셀 방향으로 정규화한다.
+- 종횡비를 유지하며 긴 변을 최대 1600px로 제한한다.
+- JPEG 품질을 0.86부터 0.55까지 단계적으로 낮춰 2,000,000바이트 이하를 목표로 한다.
+- GPS, 원본 EXIF 사용자 정보, TIFF 메타데이터를 전달하지 않는다.
+- 결과는 JPEG 데이터, 픽셀 크기, 바이트 수, MIME type, 전처리 버전을 가진 `PreparedImage`다.
 
 ## 검증 상태
 
-- 전체 테스트: 40/40 통과
+- 전체 테스트: 54/54 통과
 - clean build: 성공
 - 컴파일 오류: 0
 
@@ -37,15 +51,21 @@ AppIntents를 사용하지 않아서 발생하는 skip 로그다. 기능 구현 
 
 ## 미구현 기능
 
-- 카메라 촬영
-- `PhotosPicker` 사진 선택
-- 이미지 전처리
 - Gemini 연동
+- 음식 인식과 영양정보 계산
 - Firebase 연동
 - 식약처 API 연동
+- 음식 사진 영구 저장
+- LiDAR와 다중 각도 촬영
+- 바코드
 - HealthKit 연동
 - iCloud 동기화
 
 ## 다음 단계
 
-카메라와 `PhotosPicker` 입력을 추가하고, 선택한 이미지를 후속 분석에 전달하기 전 전처리하는 흐름을 구현한다. Gemini, Firebase, 식약처 API는 이 단계에 포함하지 않는다.
+`PreparedImage`를 Gemini 음식 분석 단계에 연결한다. API 호출, 분석 결과 검토, 영양정보 매핑은 별도 단계로 구현한다.
+
+## 기기 확인 범위
+
+- iPhone 17 시뮬레이터에서 `PhotosPicker`, 전처리, 카메라 미지원 상태를 확인한다.
+- 실제 카메라 preview, 촬영, 권한 흐름은 iPhone 17 실기기에서 추가 확인이 필요하다.
