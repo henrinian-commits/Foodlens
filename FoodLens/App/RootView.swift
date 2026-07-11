@@ -36,7 +36,9 @@ private struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            TodayView()
+            TodayView {
+                selection = .settings
+            }
                 .tabItem { Label("오늘", systemImage: "sun.max.fill") }
                 .tag(Tab.today)
 

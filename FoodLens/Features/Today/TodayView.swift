@@ -1,18 +1,81 @@
+import SwiftData
 import SwiftUI
 
+struct TodayNutritionPresentation {
+    let consumed: NutritionFacts
+    let target: NutritionFacts?
+
+    init(consumed: NutritionFacts = .zero, goal: NutritionGoal?) {
+        self.consumed = consumed
+        self.target = goal?.target
+    }
+
+    var remainingEnergyKcal: Double? {
+        target.map { max($0.energyKcal - consumed.energyKcal, 0) }
+    }
+
+    var nutrientItems: [TodayNutrientItem] {
+        guard let target else { return [] }
+        return [
+            TodayNutrientItem(
+                id: "carbohydrate",
+                name: "탄수화물",
+                current: consumed.carbohydrateGrams,
+                target: target.carbohydrateGrams,
+                tint: DesignTokens.Color.carbohydrate
+            ),
+            TodayNutrientItem(
+                id: "protein",
+                name: "단백질",
+                current: consumed.proteinGrams,
+                target: target.proteinGrams,
+                tint: DesignTokens.Color.protein
+            ),
+            TodayNutrientItem(
+                id: "fat",
+                name: "지방",
+                current: consumed.fatGrams,
+                target: target.fatGrams,
+                tint: DesignTokens.Color.fat
+            )
+        ]
+    }
+}
+
+struct TodayNutrientItem: Identifiable {
+    let id: String
+    let name: String
+    let current: Double
+    let target: Double
+    let tint: Color
+}
+
 struct TodayView: View {
-    private let nutrients = [
-        NutrientProgressItem(id: "carbohydrate", name: "탄수화물", current: 0, target: 250, unit: "g", tint: DesignTokens.Color.carbohydrate),
-        NutrientProgressItem(id: "protein", name: "단백질", current: 0, target: 110, unit: "g", tint: DesignTokens.Color.protein),
-        NutrientProgressItem(id: "fat", name: "지방", current: 0, target: 60, unit: "g", tint: DesignTokens.Color.fat)
-    ]
+    @Query(sort: \NutritionGoal.effectiveFrom, order: .reverse) private var goals: [NutritionGoal]
+    let onOpenSettings: () -> Void
+
+    init(onOpenSettings: @escaping () -> Void = {}) {
+        self.onOpenSettings = onOpenSettings
+    }
+
+    private var currentGoal: NutritionGoal? {
+        goals.first { $0.effectiveFrom <= .now }
+    }
+
+    private var presentation: TodayNutritionPresentation {
+        TodayNutritionPresentation(goal: currentGoal)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: DesignTokens.Spacing.standard) {
-                    calorieCard
-                    nutritionCard
+                    if presentation.target == nil {
+                        noGoalCard
+                    } else {
+                        calorieGoalCard
+                        nutritionGoalCard
+                    }
                     mealCard
                 }
                 .padding(.horizontal, DesignTokens.Spacing.standard)
@@ -23,34 +86,66 @@ struct TodayView: View {
         }
     }
 
-    private var calorieCard: some View {
+    private var noGoalCard: some View {
+        AppCard {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
+                Label("개인 목표가 아직 없어요", systemImage: "scope")
+                    .font(.headline)
+                    .foregroundStyle(DesignTokens.Color.accent)
+                Text("프로필을 설정하면 개인 목표를 확인할 수 있어요.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("설정에서 프로필 작성") {
+                    onOpenSettings()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityHint("설정 탭으로 이동합니다")
+            }
+        }
+    }
+
+    private var calorieGoalCard: some View {
         AppCard {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
                 Text("오늘의 에너지")
                     .font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.small) {
-                    Text("0")
+                    Text(presentation.consumed.energyKcal, format: .number.precision(.fractionLength(0)))
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .foregroundStyle(DesignTokens.Color.accent)
-                    Text("kcal")
-                        .font(.subheadline.weight(.semibold))
+                    if let target = presentation.target {
+                        Text("/ \(target.energyKcal.formatted(.number.precision(.fractionLength(0)))) kcal")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let remaining = presentation.remainingEnergyKcal {
+                    Text("오늘 목표 기준 약 \(remaining.formatted(.number.precision(.fractionLength(0)))) kcal가 남아 있어요.")
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                Text("프로필을 설정하면 개인 목표와 남은 섭취량을 볼 수 있어요.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
         }
     }
 
-    private var nutritionCard: some View {
+    private var nutritionGoalCard: some View {
         AppCard {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.standard) {
                 Text("탄수화물 · 단백질 · 지방")
                     .font(.headline)
-                ForEach(nutrients) { item in
-                    NutritionProgressView(item: item)
+                ForEach(presentation.nutrientItems) { item in
+                    NutritionProgressView(
+                        item: NutrientProgressItem(
+                            id: item.id,
+                            name: item.name,
+                            current: item.current,
+                            target: item.target,
+                            unit: "g",
+                            tint: item.tint
+                        )
+                    )
                 }
             }
         }
@@ -75,13 +170,13 @@ struct TodayView_Previews: PreviewProvider {
             TodayView()
                 .modelContainer(PreviewData.container)
                 .preferredColorScheme(.light)
-                .previewDisplayName("Light")
+                .previewDisplayName("Goal")
 
             TodayView()
-                .modelContainer(PreviewData.container)
+                .modelContainer(PreviewData.emptyContainer)
                 .preferredColorScheme(.dark)
                 .dynamicTypeSize(.accessibility2)
-                .previewDisplayName("Dark, Large Text")
+                .previewDisplayName("No Goal")
         }
     }
 }
