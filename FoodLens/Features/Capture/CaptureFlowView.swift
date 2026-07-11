@@ -1,12 +1,31 @@
 import PhotosUI
 import SwiftUI
 
+enum CaptureSourceOption: String, CaseIterable, Identifiable {
+    case camera
+    case photoLibrary
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .camera: "카메라로 촬영"
+        case .photoLibrary: "사진 보관함에서 선택"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .camera: "camera.fill"
+        case .photoLibrary: "photo.on.rectangle"
+        }
+    }
+}
+
 struct CaptureFlowView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var model = CaptureFlowModel()
     @StateObject private var cameraController = CameraSessionController()
-    @State private var showsSourceDialog = true
     @State private var showsPhotoPicker = false
     @State private var showsGuidance = false
     @State private var pickerItem: PhotosPickerItem?
@@ -24,15 +43,6 @@ struct CaptureFlowView: View {
                 reviewView
             }
         }
-        .confirmationDialog(
-            "음식 사진 가져오기",
-            isPresented: $showsSourceDialog,
-            titleVisibility: .visible
-        ) {
-            Button("카메라로 촬영") { chooseCamera() }
-            Button("사진 보관함에서 선택") { showsPhotoPicker = true }
-            Button("취소", role: .cancel) { cancelAndDismiss() }
-        }
         .photosPicker(
             isPresented: $showsPhotoPicker,
             selection: $pickerItem,
@@ -46,7 +56,6 @@ struct CaptureFlowView: View {
                 model.showCamera()
             } onCancel: {
                 showsGuidance = false
-                showsSourceDialog = true
             }
             .presentationDetents([.medium, .large])
         }
@@ -79,13 +88,14 @@ struct CaptureFlowView: View {
                     )
                 )
 
-                VStack(spacing: DesignTokens.Spacing.medium) {
-                    Button("카메라로 촬영", action: chooseCamera)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                    Button("사진 보관함에서 선택") { showsPhotoPicker = true }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                AppCard {
+                    VStack(spacing: DesignTokens.Spacing.medium) {
+                        ForEach(CaptureSourceOption.allCases) { option in
+                            sourceButton(option: option) {
+                                chooseSource(option)
+                            }
+                        }
+                    }
                 }
             }
             .padding(DesignTokens.Spacing.large)
@@ -112,7 +122,6 @@ struct CaptureFlowView: View {
         CameraView(controller: cameraController) {
             cameraController.shutdown()
             model.returnToSourceChoice()
-            showsSourceDialog = true
         }
         .onAppear {
             cameraController.prepare { result in
@@ -128,6 +137,33 @@ struct CaptureFlowView: View {
     }
 
     private var reviewView: some View {
+        Group {
+            switch model.preparationState {
+            case .idle:
+                photoReviewView
+            case .preparing, .processing:
+                CapturePreparationProgressView(
+                    isPreparing: model.preparationState == .preparing,
+                    onCancel: cancelAndDismiss
+                )
+            case .ready(let image):
+                CapturePreparationCompleteView(
+                    image: image,
+                    onReselect: selectAnotherPhoto,
+                    onCancel: cancelAndDismiss
+                )
+            case .failed(let message):
+                CapturePreparationFailureView(
+                    message: message,
+                    onRetry: model.prepareImage,
+                    onReselect: selectAnotherPhoto,
+                    onCancel: cancelAndDismiss
+                )
+            }
+        }
+    }
+
+    private var photoReviewView: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 if let data = model.displayData, let image = UIImage(data: data) {
@@ -157,14 +193,6 @@ struct CaptureFlowView: View {
                             .padding(DesignTokens.Spacing.large)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control))
                     }
-                } else if model.preparationState == .processing {
-                    ZStack {
-                        Color.black.opacity(0.2).ignoresSafeArea()
-                        ProgressView("사진 전처리 중")
-                            .padding(DesignTokens.Spacing.large)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control))
-                    }
-                    .transition(reduceMotion ? .identity : .opacity)
                 }
             }
         }
@@ -172,13 +200,8 @@ struct CaptureFlowView: View {
 
     private var reviewControls: some View {
         VStack(spacing: DesignTokens.Spacing.medium) {
-            preparationStatus
-
             HStack(spacing: DesignTokens.Spacing.medium) {
-                Button("다시 선택") {
-                    pickerItem = nil
-                    showsPhotoPicker = true
-                }
+                Button("다시 선택", action: selectAnotherPhoto)
                 .buttonStyle(.bordered)
                 .controlSize(.large)
 
@@ -190,49 +213,15 @@ struct CaptureFlowView: View {
 
                 Spacer()
 
-                if model.preparedImage == nil {
-                    Button(model.preparationState.isFailure ? "다시 시도" : "사진 사용") {
-                        model.prepareImage()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(model.preparationState == .processing)
-                } else {
-                    Button("완료", action: cancelAndDismiss)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                Button("사진 사용") {
+                    model.prepareImage()
                 }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
             }
         }
         .padding(DesignTokens.Spacing.standard)
         .background(.bar)
-    }
-
-    @ViewBuilder
-    private var preparationStatus: some View {
-        switch model.preparationState {
-        case .idle:
-            EmptyView()
-        case .processing:
-            Label("전처리 중", systemImage: "hourglass")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote)
-                .foregroundStyle(.red)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .ready(let image):
-            HStack {
-                Label("전처리 완료", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(DesignTokens.Color.accent)
-                Spacer()
-                Text("\(image.pixelWidth)×\(image.pixelHeight) · \(image.byteCount.formatted(.byteCount(style: .file)))")
-                    .foregroundStyle(.secondary)
-            }
-            .font(.footnote)
-            .accessibilityElement(children: .combine)
-        }
     }
 
     private var errorAlert: Binding<Bool> {
@@ -245,6 +234,27 @@ struct CaptureFlowView: View {
         } else {
             model.showCamera()
         }
+    }
+
+    private func selectAnotherPhoto() {
+        pickerItem = nil
+        showsPhotoPicker = true
+    }
+
+    private func chooseSource(_ option: CaptureSourceOption) {
+        switch option {
+        case .camera: chooseCamera()
+        case .photoLibrary: showsPhotoPicker = true
+        }
+    }
+
+    private func sourceButton(option: CaptureSourceOption, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(option.title, systemImage: option.systemImage)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier("capture.source.\(option.rawValue)")
     }
 
     private func loadPhoto(_ item: PhotosPickerItem) {
@@ -266,13 +276,6 @@ struct CaptureFlowView: View {
         cameraController.shutdown()
         model.cancelFlow()
         dismiss()
-    }
-}
-
-private extension ImagePreparationState {
-    var isFailure: Bool {
-        if case .failed = self { return true }
-        return false
     }
 }
 

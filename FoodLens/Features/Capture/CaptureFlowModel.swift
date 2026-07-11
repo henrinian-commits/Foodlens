@@ -14,6 +14,7 @@ enum CaptureRoute: Equatable {
 
 enum ImagePreparationState: Equatable {
     case idle
+    case preparing
     case processing
     case ready(PreparedImage)
     case failed(String)
@@ -28,11 +29,11 @@ final class CaptureFlowModel: ObservableObject {
     @Published private(set) var isLoadingPhoto = false
     @Published var errorMessage: String?
 
-    private let preprocessor: ImagePreprocessor
+    private let preprocessor: any ImagePreparing
     private var preparationTask: Task<Void, Never>?
     private var requestID = UUID()
 
-    init(preprocessor: ImagePreprocessor = ImagePreprocessor()) {
+    init(preprocessor: any ImagePreparing = ImagePreprocessor()) {
         self.preprocessor = preprocessor
     }
 
@@ -83,14 +84,17 @@ final class CaptureFlowModel: ObservableObject {
     }
 
     func prepareImage() {
-        guard preparationState != .processing, let sourceData else { return }
-        preparationState = .processing
+        guard !preparationState.isInProgress, let sourceData else { return }
+        preparationState = .preparing
         let currentRequestID = UUID()
         requestID = currentRequestID
 
         preparationTask = Task { [weak self] in
             guard let self else { return }
             do {
+                await Task.yield()
+                guard !Task.isCancelled, requestID == currentRequestID else { return }
+                preparationState = .processing
                 let prepared = try await preprocessor.prepare(sourceData)
                 guard !Task.isCancelled, requestID == currentRequestID else { return }
                 self.sourceData = nil
@@ -117,5 +121,11 @@ final class CaptureFlowModel: ObservableObject {
         source = nil
         sourceData = nil
         preparationState = .idle
+    }
+}
+
+private extension ImagePreparationState {
+    var isInProgress: Bool {
+        self == .preparing || self == .processing
     }
 }

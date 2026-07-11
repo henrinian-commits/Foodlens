@@ -66,7 +66,52 @@ final class CaptureFlowTests: XCTestCase {
         model.prepareImage()
         model.prepareImage()
 
-        XCTAssertEqual(model.preparationState, .processing)
+        XCTAssertEqual(model.preparationState, .preparing)
+    }
+
+    func testPreparationShowsProcessingStateAndBlocksDuplicateInput() async throws {
+        let preprocessor = TestImagePreprocessor(result: .suspend)
+        let model = CaptureFlowModel(preprocessor: preprocessor)
+        model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
+
+        model.prepareImage()
+        model.prepareImage()
+
+        let reachedProcessing = await waitForState(model) { $0 == .processing }
+        let callCount = await preprocessor.currentCallCount()
+        XCTAssertTrue(reachedProcessing)
+        XCTAssertEqual(callCount, 1)
+        model.cancelFlow()
+    }
+
+    func testPreparationCompletionDisplaysPreparedImageState() async throws {
+        let prepared = try XCTUnwrap(makePreparedImage())
+        let model = CaptureFlowModel(preprocessor: TestImagePreprocessor(result: .success(prepared)))
+        model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
+
+        model.prepareImage()
+
+        let reachedReady = await waitForState(model) { $0 == .ready(prepared) }
+        XCTAssertTrue(reachedReady)
+        XCTAssertEqual(model.displayData, prepared.jpegData)
+    }
+
+    func testPreparationFailureDisplaysFailureState() async throws {
+        let model = CaptureFlowModel(preprocessor: TestImagePreprocessor(result: .failure))
+        model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
+
+        model.prepareImage()
+
+        let reachedFailure = await waitForState(model) {
+            if case .failed = $0 { return true }
+            return false
+        }
+        XCTAssertTrue(reachedFailure)
+    }
+
+    func testSourceChoiceRendersOneSetOfTwoActions() {
+        XCTAssertEqual(CaptureSourceOption.allCases, [.camera, .photoLibrary])
+        XCTAssertEqual(Set(CaptureSourceOption.allCases.map(\.id)).count, 2)
     }
 
     func testGuidancePreferencePersistsDoNotShowAgain() throws {
@@ -85,5 +130,62 @@ final class CaptureFlowTests: XCTestCase {
             UIColor.systemGreen.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 16, height: 12))
         }
+    }
+
+    private func makePreparedImage() -> PreparedImage? {
+        guard let data = makeImageData() else { return nil }
+        return PreparedImage(
+            jpegData: data,
+            pixelWidth: 16,
+            pixelHeight: 12,
+            byteCount: data.count,
+            mimeType: "image/jpeg",
+            preprocessingVersion: "test",
+            originalPixelWidth: 16,
+            originalPixelHeight: 12
+        )
+    }
+
+    private func waitForState(
+        _ model: CaptureFlowModel,
+        matching predicate: (ImagePreparationState) -> Bool
+    ) async -> Bool {
+        for _ in 0..<100 {
+            if predicate(model.preparationState) { return true }
+            try? await Task.sleep(nanoseconds: 1_000_000)
+        }
+        return false
+    }
+}
+
+private actor TestImagePreprocessor: ImagePreparing {
+    enum Result {
+        case success(PreparedImage)
+        case failure
+        case suspend
+    }
+
+    private(set) var callCount = 0
+    private let result: Result
+
+    init(result: Result) {
+        self.result = result
+    }
+
+    func prepare(_ sourceData: Data) async throws -> PreparedImage {
+        callCount += 1
+        switch result {
+        case .success(let image): return image
+        case .failure: throw ImagePreprocessingError.encodingFailed
+        case .suspend:
+            try await Task.sleep(nanoseconds: 10_000_000_000)
+            throw CancellationError()
+        }
+    }
+
+    func cancel() async {}
+
+    func currentCallCount() -> Int {
+        callCount
     }
 }

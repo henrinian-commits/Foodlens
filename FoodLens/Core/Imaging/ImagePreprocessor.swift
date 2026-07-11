@@ -3,7 +3,12 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-actor ImagePreprocessor {
+protocol ImagePreparing {
+    func prepare(_ sourceData: Data) async throws -> PreparedImage
+    func cancel() async
+}
+
+actor ImagePreprocessor: ImagePreparing {
     static let preprocessingVersion = "1"
     static let maximumLongEdge = 1_600
     static let targetByteCount = 2_000_000
