@@ -32,6 +32,8 @@ protocol AppSettingsRepository: AnyObject {
     func fetchAppSettings() throws -> AppSettings?
     func insertAppSettings(_ settings: AppSettings) throws
     func deleteAppSettings(_ settings: AppSettings) throws
+    func completeOnboarding(profile: UserProfile, goal: NutritionGoal) throws
+    func skipOnboarding() throws
 }
 
 @MainActor
@@ -133,9 +135,28 @@ final class SwiftDataRepository:
         try modelContext.save()
     }
 
+    func completeOnboarding(profile: UserProfile, goal: NutritionGoal) throws {
+        modelContext.insert(profile)
+        modelContext.insert(goal)
+        let settings = try fetchAppSettings() ?? AppSettings()
+        if settings.modelContext == nil {
+            modelContext.insert(settings)
+        }
+        settings.markOnboardingComplete()
+        try modelContext.save()
+    }
+
+    func skipOnboarding() throws {
+        let settings = try fetchAppSettings() ?? AppSettings()
+        if settings.modelContext == nil {
+            modelContext.insert(settings)
+        }
+        settings.markOnboardingComplete()
+        try modelContext.save()
+    }
+
     func saveChanges() throws {
         guard modelContext.hasChanges else { return }
         try modelContext.save()
     }
 }
-

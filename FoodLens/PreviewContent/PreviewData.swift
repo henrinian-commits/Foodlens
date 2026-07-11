@@ -2,6 +2,14 @@ import SwiftData
 
 @MainActor
 enum PreviewData {
+    static let emptyContainer: ModelContainer = {
+        do {
+            return try ModelContainerFactory.makeInMemory()
+        } catch {
+            fatalError("Preview container creation failed: \(error)")
+        }
+    }()
+
     static let container: ModelContainer = {
         do {
             let container = try ModelContainerFactory.makeInMemory()
@@ -45,7 +53,7 @@ enum PreviewData {
                 sourceReferenceID: "seed-mixed-rice"
             )
             let meal = MealEntry(mealType: .lunch, foods: [rice])
-            let settings = AppSettings()
+            let settings = AppSettings(isOnboardingComplete: true)
 
             context.insert(profile)
             context.insert(goal)
@@ -58,4 +66,3 @@ enum PreviewData {
         }
     }()
 }
-

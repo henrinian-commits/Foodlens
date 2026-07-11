@@ -1,6 +1,30 @@
 import SwiftUI
+import SwiftData
+
+enum AppLaunchDestination: Equatable {
+    case onboarding
+    case mainTabs
+
+    static func resolve(settings: AppSettings?) -> AppLaunchDestination {
+        settings?.isOnboardingComplete == true ? .mainTabs : .onboarding
+    }
+}
 
 struct RootView: View {
+    @Environment(\.appContainer) private var appContainer
+    @Query(sort: \AppSettings.updatedAt, order: .reverse) private var settings: [AppSettings]
+
+    var body: some View {
+        switch AppLaunchDestination.resolve(settings: settings.first) {
+        case .onboarding:
+            OnboardingView(repository: appContainer.repository)
+        case .mainTabs:
+            MainTabView()
+        }
+    }
+}
+
+private struct MainTabView: View {
     private enum Tab: Hashable {
         case today
         case history
@@ -46,6 +70,11 @@ struct RootView_Previews: PreviewProvider {
                 .modelContainer(PreviewData.container)
                 .preferredColorScheme(.dark)
                 .previewDisplayName("Dark")
+
+            RootView()
+                .environment(\.appContainer, .preview)
+                .modelContainer(PreviewData.emptyContainer)
+                .previewDisplayName("First Launch")
         }
     }
 }

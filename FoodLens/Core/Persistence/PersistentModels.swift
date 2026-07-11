@@ -387,5 +387,9 @@ final class AppSettings {
         shouldRetainMealPhotos = shouldRetain
         updatedAt = now
     }
-}
 
+    func markOnboardingComplete(now: Date = .now) {
+        isOnboardingComplete = true
+        updatedAt = now
+    }
+}
