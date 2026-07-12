@@ -33,6 +33,7 @@ struct CapturePreparationProgressView: View {
 
 struct CapturePreparationCompleteView: View {
     let image: PreparedImage
+    let onAnalyze: () -> Void
     let onReselect: () -> Void
     let onCancel: () -> Void
 
@@ -57,9 +58,8 @@ struct CapturePreparationCompleteView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
 
-                    Button("사진 다시 선택", action: onReselect)
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                    Button("음식 분석", action: onAnalyze).buttonStyle(.borderedProminent).controlSize(.large)
+                    Button("사진 다시 선택", action: onReselect).buttonStyle(.bordered).controlSize(.large)
                 }
                 .padding(DesignTokens.Spacing.standard)
                 .frame(maxWidth: .infinity)

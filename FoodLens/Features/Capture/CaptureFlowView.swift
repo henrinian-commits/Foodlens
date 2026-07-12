@@ -29,18 +29,34 @@ struct CaptureFlowView: View {
     @State private var showsPhotoPicker = false
     @State private var showsGuidance = false
     @State private var pickerItem: PhotosPickerItem?
+    @State private var analysisImage: PreparedImage?
+
+    let repository: SwiftDataRepository?
+    let existingMeals: [MealEntry]
 
     private let guidancePreference = CaptureGuidancePreference()
 
+    init(repository: SwiftDataRepository? = nil, existingMeals: [MealEntry] = []) {
+        self.repository = repository
+        self.existingMeals = existingMeals
+    }
+
     var body: some View {
         Group {
-            switch model.route {
-            case .sourceChoice:
-                sourceChoiceView
-            case .camera:
-                cameraView
-            case .review:
-                reviewView
+            if let analysisImage {
+                AnalysisFlowView(image: analysisImage, repository: repository, existingMeals: existingMeals) {
+                    self.analysisImage = nil
+                    model.returnToSourceChoice()
+                    showsPhotoPicker = true
+                } onFinish: {
+                    cancelAndDismiss()
+                }
+            } else {
+                switch model.route {
+                case .sourceChoice: sourceChoiceView
+                case .camera: cameraView
+                case .review: reviewView
+                }
             }
         }
         .photosPicker(
@@ -149,6 +165,7 @@ struct CaptureFlowView: View {
             case .ready(let image):
                 CapturePreparationCompleteView(
                     image: image,
+                    onAnalyze: { analysisImage = image },
                     onReselect: selectAnotherPhoto,
                     onCancel: cancelAndDismiss
                 )

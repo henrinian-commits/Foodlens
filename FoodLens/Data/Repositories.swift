@@ -25,6 +25,7 @@ protocol MealRepository: AnyObject {
     ) throws -> [MealEntry]
     func insertMeal(_ meal: MealEntry) throws
     func insertFood(_ food: FoodEntry, into meal: MealEntry) throws
+    func insertFoods(_ foods: [FoodEntry], into meal: MealEntry) throws
     func deleteMeal(_ meal: MealEntry) throws
     func deleteFood(_ food: FoodEntry, from meal: MealEntry) throws
     func saveChanges() throws
@@ -118,6 +119,14 @@ final class SwiftDataRepository:
     func insertFood(_ food: FoodEntry, into meal: MealEntry) throws {
         modelContext.insert(food)
         meal.addFood(food)
+        try modelContext.save()
+    }
+
+    func insertFoods(_ foods: [FoodEntry], into meal: MealEntry) throws {
+        for food in foods {
+            modelContext.insert(food)
+            meal.addFood(food)
+        }
         try modelContext.save()
     }
 

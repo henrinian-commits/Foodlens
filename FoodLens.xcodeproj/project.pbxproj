@@ -54,6 +54,15 @@
 		10000000000000000000002D /* ImagePreprocessorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000033 /* ImagePreprocessorTests.swift */; };
 		10000000000000000000002E /* CaptureFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000034 /* CaptureFlowTests.swift */; };
 		10000000000000000000002F /* CapturePreparationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000035 /* CapturePreparationView.swift */; };
+		100000000000000000000030 /* FoodAnalysisModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000036 /* FoodAnalysisModels.swift */; };
+		100000000000000000000031 /* FoodImageAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000037 /* FoodImageAnalyzer.swift */; };
+		100000000000000000000032 /* AnalysisCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000038 /* AnalysisCoordinator.swift */; };
+		100000000000000000000033 /* CandidateEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000039 /* CandidateEditorModel.swift */; };
+		100000000000000000000034 /* CandidateEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003A /* CandidateEditorView.swift */; };
+		100000000000000000000035 /* AnalysisFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003B /* AnalysisFlowView.swift */; };
+		100000000000000000000036 /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003C /* AnalysisResultView.swift */; };
+		100000000000000000000037 /* AnalysisSaveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003D /* AnalysisSaveView.swift */; };
+		100000000000000000000038 /* FoodAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003E /* FoodAnalysisTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -120,6 +129,15 @@
 		200000000000000000000033 /* ImagePreprocessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePreprocessorTests.swift; sourceTree = "<group>"; };
 		200000000000000000000034 /* CaptureFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureFlowTests.swift; sourceTree = "<group>"; };
 		200000000000000000000035 /* CapturePreparationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePreparationView.swift; sourceTree = "<group>"; };
+		200000000000000000000036 /* FoodAnalysisModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAnalysisModels.swift; sourceTree = "<group>"; };
+		200000000000000000000037 /* FoodImageAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodImageAnalyzer.swift; sourceTree = "<group>"; };
+		200000000000000000000038 /* AnalysisCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCoordinator.swift; sourceTree = "<group>"; };
+		200000000000000000000039 /* CandidateEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateEditorModel.swift; sourceTree = "<group>"; };
+		20000000000000000000003A /* CandidateEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateEditorView.swift; sourceTree = "<group>"; };
+		20000000000000000000003B /* AnalysisFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisFlowView.swift; sourceTree = "<group>"; };
+		20000000000000000000003C /* AnalysisResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisResultView.swift; sourceTree = "<group>"; };
+		20000000000000000000003D /* AnalysisSaveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisSaveView.swift; sourceTree = "<group>"; };
+		20000000000000000000003E /* FoodAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAnalysisTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +198,7 @@
 				40000000000000000000000E /* Domain */,
 				40000000000000000000000F /* Persistence */,
 				400000000000000000000015 /* Imaging */,
+				400000000000000000000017 /* Analysis */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -208,6 +227,7 @@
 				400000000000000000000013 /* Onboarding */,
 				400000000000000000000014 /* Meals */,
 				400000000000000000000016 /* Capture */,
+				400000000000000000000018 /* Analysis */,
 				400000000000000000000008 /* Today */,
 				400000000000000000000009 /* History */,
 				40000000000000000000000A /* Statistics */,
@@ -317,6 +337,7 @@
 				200000000000000000000028 /* MealEditingTests.swift */,
 				200000000000000000000033 /* ImagePreprocessorTests.swift */,
 				200000000000000000000034 /* CaptureFlowTests.swift */,
+				20000000000000000000003E /* FoodAnalysisTests.swift */,
 			);
 			path = FoodLensTests;
 			sourceTree = "<group>";
@@ -365,6 +386,28 @@
 				200000000000000000000035 /* CapturePreparationView.swift */,
 			);
 			path = Capture;
+			sourceTree = "<group>";
+		};
+		400000000000000000000017 /* Analysis */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000036 /* FoodAnalysisModels.swift */,
+				200000000000000000000037 /* FoodImageAnalyzer.swift */,
+			);
+			path = Analysis;
+			sourceTree = "<group>";
+		};
+		400000000000000000000018 /* Analysis */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000038 /* AnalysisCoordinator.swift */,
+				200000000000000000000039 /* CandidateEditorModel.swift */,
+				20000000000000000000003A /* CandidateEditorView.swift */,
+				20000000000000000000003B /* AnalysisFlowView.swift */,
+				20000000000000000000003C /* AnalysisResultView.swift */,
+				20000000000000000000003D /* AnalysisSaveView.swift */,
+			);
+			path = Analysis;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -502,6 +545,14 @@
 				10000000000000000000002B /* CaptureGuidanceView.swift in Sources */,
 				10000000000000000000002C /* CaptureFlowView.swift in Sources */,
 				10000000000000000000002F /* CapturePreparationView.swift in Sources */,
+				100000000000000000000030 /* FoodAnalysisModels.swift in Sources */,
+				100000000000000000000031 /* FoodImageAnalyzer.swift in Sources */,
+				100000000000000000000032 /* AnalysisCoordinator.swift in Sources */,
+				100000000000000000000033 /* CandidateEditorModel.swift in Sources */,
+				100000000000000000000034 /* CandidateEditorView.swift in Sources */,
+				100000000000000000000035 /* AnalysisFlowView.swift in Sources */,
+				100000000000000000000036 /* AnalysisResultView.swift in Sources */,
+				100000000000000000000037 /* AnalysisSaveView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -519,6 +570,7 @@
 				100000000000000000000022 /* MealEditingTests.swift in Sources */,
 				10000000000000000000002D /* ImagePreprocessorTests.swift in Sources */,
 				10000000000000000000002E /* CaptureFlowTests.swift in Sources */,
+				100000000000000000000038 /* FoodAnalysisTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
