@@ -9,9 +9,9 @@ final class ImagePreprocessorTests: XCTestCase {
         let source = try makeJPEG(width: 3_200, height: 1_600)
         let result = try ImagePreprocessor.process(source)
 
-        XCTAssertLessThanOrEqual(max(result.pixelWidth, result.pixelHeight), 1_600)
-        XCTAssertEqual(result.pixelWidth, 1_600)
-        XCTAssertEqual(result.pixelHeight, 800)
+        XCTAssertLessThanOrEqual(max(result.pixelWidth, result.pixelHeight), 1_024)
+        XCTAssertEqual(result.pixelWidth, 1_024)
+        XCTAssertEqual(result.pixelHeight, 512)
     }
 
     func testProducesJPEGWithExpectedContract() throws {
@@ -20,15 +20,16 @@ final class ImagePreprocessorTests: XCTestCase {
         XCTAssertEqual(result.jpegData.prefix(2), Data([0xFF, 0xD8]))
         XCTAssertEqual(result.byteCount, result.jpegData.count)
         XCTAssertEqual(result.mimeType, "image/jpeg")
-        XCTAssertEqual(result.preprocessingVersion, "1")
+        XCTAssertEqual(result.preprocessingVersion, "2")
     }
 
-    func testCompressionTargetsTwoMegabytes() throws {
+    func testCompressionTargetsEightHundredKilobytesAndEnforcesHardLimit() throws {
         let source = try makeNoisyJPEG(width: 2_400, height: 2_400)
         let result = try ImagePreprocessor.process(source)
 
         XCTAssertLessThanOrEqual(result.byteCount, ImagePreprocessor.targetByteCount)
-        XCTAssertLessThanOrEqual(max(result.pixelWidth, result.pixelHeight), 1_600)
+        XCTAssertLessThanOrEqual(result.byteCount, ImagePreprocessor.maximumByteCount)
+        XCTAssertLessThanOrEqual(max(result.pixelWidth, result.pixelHeight), 1_024)
     }
 
     func testSmallImageIsNotUpscaled() throws {

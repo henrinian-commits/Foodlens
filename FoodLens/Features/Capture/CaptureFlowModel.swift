@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 
 enum CaptureSource: Equatable {
     case camera
@@ -47,6 +46,10 @@ final class CaptureFlowModel: ObservableObject {
         return image
     }
 
+    var isPreparingImage: Bool {
+        preparationState.isInProgress
+    }
+
     func showCamera() {
         clearImage()
         route = .camera
@@ -64,7 +67,7 @@ final class CaptureFlowModel: ObservableObject {
 
     func receivePhotoData(_ data: Data, source: CaptureSource) {
         isLoadingPhoto = false
-        guard UIImage(data: data) != nil else {
+        guard !data.isEmpty else {
             errorMessage = ImagePreprocessingError.invalidImageData.localizedDescription
             return
         }
@@ -85,7 +88,9 @@ final class CaptureFlowModel: ObservableObject {
 
     func prepareImage() {
         guard !preparationState.isInProgress, let sourceData else { return }
-        preparationState = .preparing
+        ImagePreparationDiagnostics.photoUseSelected()
+        preparationState = .processing
+        ImagePreparationDiagnostics.processingEntered()
         let currentRequestID = UUID()
         requestID = currentRequestID
 
@@ -94,7 +99,6 @@ final class CaptureFlowModel: ObservableObject {
             do {
                 await Task.yield()
                 guard !Task.isCancelled, requestID == currentRequestID else { return }
-                preparationState = .processing
                 let prepared = try await preprocessor.prepare(sourceData)
                 guard !Task.isCancelled, requestID == currentRequestID else { return }
                 self.sourceData = nil

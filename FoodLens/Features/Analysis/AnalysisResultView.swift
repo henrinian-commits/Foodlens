@@ -15,6 +15,7 @@ struct AnalysisResultView: View {
                     imageHeader
                     summary
                     if coordinator.state == .partial { partialNotice }
+                    accurateAnalysisAction
                     ForEach(coordinator.candidates) { candidate in candidateCard(candidate) }
                     Button { showsAddEditor = true } label: {
                         Label("음식 직접 추가", systemImage: "plus.circle").frame(maxWidth: .infinity, minHeight: 44)
@@ -57,7 +58,8 @@ struct AnalysisResultView: View {
                 HStack { Text("감지 음식 \(coordinator.candidates.count)개").font(.headline); Spacer(); Text("\(coordinator.total.energyKcal, format: .number.precision(.fractionLength(0))) kcal").font(.title3.bold()) }
                 Text("탄수화물 \(grams(coordinator.total.carbohydrateGrams)) · 단백질 \(grams(coordinator.total.proteinGrams)) · 지방 \(grams(coordinator.total.fatGrams))")
                     .font(.subheadline).foregroundStyle(.secondary)
-                Text("모든 값은 사진 기반 추정값입니다.").font(.caption).foregroundStyle(.secondary)
+                Text("음식과 양은 사진 추정값이며, 영양값은 제한된 기준 데이터로 계산됩니다.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -65,6 +67,20 @@ struct AnalysisResultView: View {
     private var partialNotice: some View {
         Label("일부 음식은 확인이 필요해요.", systemImage: "exclamationmark.circle.fill")
             .foregroundStyle(.orange).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var accurateAnalysisAction: some View {
+        if coordinator.canAnalyzeAccurately {
+            Button(action: coordinator.analyzeAccurately) {
+                Label(
+                    coordinator.allCandidatesHaveLowConfidence ? "신뢰도가 낮아요. 정밀하게 다시 분석" : "정밀하게 다시 분석",
+                    systemImage: "sparkle.magnifyingglass"
+                )
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+        }
     }
 
     private func candidateCard(_ candidate: FoodCandidate) -> some View {

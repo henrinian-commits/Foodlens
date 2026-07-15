@@ -39,6 +39,154 @@ final class FoodAnalysisTests: XCTestCase {
         XCTAssertTrue(coordinator.candidates.isEmpty)
     }
 
+    func testFastUnableDoesNotAutomaticallyCallAccurateAnalyzer() async {
+        let fast = RecordingFoodImageAnalyzer(result: .init(
+            isAnalyzable: false,
+            failureReason: .unknown,
+            candidates: []
+        ))
+        let accurate = RecordingFoodImageAnalyzer(result: .init(candidates: []))
+        let coordinator = AnalysisCoordinator(
+            image: preparedImage(),
+            analyzers: .init(fast: fast, accurate: accurate),
+            repository: nil
+        )
+
+        coordinator.start()
+        await waitUntil { if case .unable = coordinator.state { return true }; return false }
+
+        let fastCalls = await fast.callCount()
+        let accurateCalls = await accurate.callCount()
+        XCTAssertEqual(fastCalls, 1)
+        XCTAssertEqual(accurateCalls, 0)
+        XCTAssertTrue(coordinator.canAnalyzeAccurately)
+    }
+
+    func testSemanticValidationFailureDoesNotAutomaticallyCallAccurateAnalyzer() async {
+        let fast = RecordingFoodImageAnalyzer(error: .semanticValidation(.emptyName))
+        let accurate = RecordingFoodImageAnalyzer(result: .init(candidates: []))
+        let coordinator = AnalysisCoordinator(
+            image: preparedImage(),
+            analyzers: .init(fast: fast, accurate: accurate),
+            repository: nil
+        )
+
+        coordinator.start()
+        await waitUntil { if case .failed = coordinator.state { return true }; return false }
+
+        let accurateCalls = await accurate.callCount()
+        XCTAssertEqual(accurateCalls, 0)
+        XCTAssertEqual(coordinator.lastAnalysisError, .semanticValidation(.emptyName))
+    }
+
+    func testLowConfidenceFastResultDoesNotAutomaticallyCallAccurateAnalyzer() async {
+        let lowCandidate = FoodCandidate(
+            name: "음식", portion: .init(estimatedAmount: 100, minimumAmount: 80, maximumAmount: 120, unit: .gram),
+            nutrition: .zero, confidence: 0.2
+        )
+        let fast = RecordingFoodImageAnalyzer(result: .init(candidates: [lowCandidate]))
+        let accurate = RecordingFoodImageAnalyzer(result: .init(candidates: []))
+        let coordinator = AnalysisCoordinator(
+            image: preparedImage(), analyzers: .init(fast: fast, accurate: accurate), repository: nil
+        )
+
+        coordinator.start()
+        await waitUntil { coordinator.state == .ready }
+
+        XCTAssertTrue(coordinator.allCandidatesHaveLowConfidence)
+        let accurateCalls = await accurate.callCount()
+        XCTAssertEqual(accurateCalls, 0)
+    }
+
+    func testAccurateAnalysisRunsOnlyAfterUserSelectionAndRejectsDuplicateStart() async {
+        let fast = RecordingFoodImageAnalyzer(result: .init(candidates: MockFoodImageAnalyzer.standardCandidates))
+        let accurate = RecordingFoodImageAnalyzer(
+            result: .init(candidates: [MockFoodImageAnalyzer.standardCandidates[0]]),
+            delayNanoseconds: 20_000_000
+        )
+        let coordinator = AnalysisCoordinator(
+            image: preparedImage(), analyzers: .init(fast: fast, accurate: accurate), repository: nil
+        )
+        coordinator.start()
+        await waitUntil { coordinator.state == .ready }
+        let initialAccurateCalls = await accurate.callCount()
+        XCTAssertEqual(initialAccurateCalls, 0)
+
+        coordinator.analyzeAccurately()
+        coordinator.analyzeAccurately()
+        await waitUntil { coordinator.mode == .accurate && coordinator.state == .ready }
+
+        let fastCalls = await fast.callCount()
+        let accurateCalls = await accurate.callCount()
+        XCTAssertEqual(fastCalls, 1)
+        XCTAssertEqual(accurateCalls, 1)
+    }
+
+    func testFastTimeoutOffersAllRecoveryActionsWithoutRetry() async {
+        let fast = RecordingFoodImageAnalyzer(error: .timeout)
+        let accurate = RecordingFoodImageAnalyzer(result: .init(candidates: []))
+        let coordinator = AnalysisCoordinator(
+            image: preparedImage(), analyzers: .init(fast: fast, accurate: accurate), repository: nil
+        )
+
+        coordinator.start()
+        await waitUntil { if case .failed = coordinator.state { return true }; return false }
+
+        let fastCalls = await fast.callCount()
+        let accurateCalls = await accurate.callCount()
+        XCTAssertEqual(fastCalls, 1)
+        XCTAssertEqual(accurateCalls, 0)
+        XCTAssertEqual(coordinator.lastAnalysisError, .timeout)
+        XCTAssertEqual(
+            coordinator.recoveryActions,
+            [.retry, .chooseAnotherPhoto, .analyzeAccurately, .manualEntry]
+        )
+    }
+
+    func testModelNotAnalyzableReasonsUseSafeUserMessages() async {
+        let cases: [(FoodAnalysisFailureReason, String)] = [
+            (.notFood, "사진에서 음식을 찾지 못했어요."),
+            (.tooBlurry, "사진이 흐려요."),
+            (.tooDark, "사진이 너무 어두워요."),
+            (.occluded, "음식이 가려져 있어요."),
+            (.unknown, "사진에서 음식을 확인하기 어려워요.")
+        ]
+
+        for (reason, expectedText) in cases {
+            let analyzer = RecordingFoodImageAnalyzer(result: .init(
+                isAnalyzable: false,
+                failureReason: reason,
+                candidates: []
+            ))
+            let coordinator = AnalysisCoordinator(
+                image: preparedImage(),
+                analyzers: .init(fast: analyzer, accurate: analyzer),
+                repository: nil
+            )
+            coordinator.start()
+            await waitUntil { if case .unable = coordinator.state { return true }; return false }
+
+            guard case .unable(let message) = coordinator.state else {
+                return XCTFail("Expected unable state")
+            }
+            XCTAssertTrue(message.contains(expectedText))
+            XCTAssertEqual(
+                coordinator.recoveryActions,
+                [.retry, .chooseAnotherPhoto, .analyzeAccurately, .manualEntry]
+            )
+        }
+    }
+
+    func testTechnicalFailuresUseSeparatedSafeMessages() {
+        XCTAssertEqual(GeminiAnalysisError.transport.userMessage, "분석 서버에 연결하지 못했어요.")
+        XCTAssertEqual(GeminiAnalysisError.server(statusCode: 503).userMessage, "분석 서버에 연결하지 못했어요.")
+        XCTAssertEqual(GeminiAnalysisError.decoding.userMessage, "분석 결과를 처리하지 못했어요.")
+        XCTAssertEqual(
+            GeminiAnalysisError.semanticValidation(.invalidPortion).userMessage,
+            "일부 분석 결과를 확인해야 해요."
+        )
+    }
+
     func testCandidateEditAndCancellationSemantics() {
         let original = candidate("밥", kcal: 300)
         let editor = CandidateEditorModel(candidate: original)
@@ -142,3 +290,31 @@ final class FoodAnalysisTests: XCTestCase {
 }
 
 private final class ImageRecorder: @unchecked Sendable { var image: PreparedImage? }
+
+private actor RecordingFoodImageAnalyzer: FoodImageAnalyzer {
+    private let result: FoodAnalysisResult?
+    private let error: GeminiAnalysisError?
+    private let delayNanoseconds: UInt64
+    private var calls = 0
+
+    init(
+        result: FoodAnalysisResult? = nil,
+        error: GeminiAnalysisError? = nil,
+        delayNanoseconds: UInt64 = 0
+    ) {
+        self.result = result
+        self.error = error
+        self.delayNanoseconds = delayNanoseconds
+    }
+
+    func analyze(_ image: PreparedImage) async throws -> FoodAnalysisResult {
+        calls += 1
+        if delayNanoseconds > 0 {
+            try await Task.sleep(nanoseconds: delayNanoseconds)
+        }
+        if let error { throw error }
+        return result ?? FoodAnalysisResult(candidates: [])
+    }
+
+    func callCount() -> Int { calls }
+}

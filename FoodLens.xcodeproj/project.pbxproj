@@ -63,6 +63,21 @@
 		100000000000000000000036 /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003C /* AnalysisResultView.swift */; };
 		100000000000000000000037 /* AnalysisSaveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003D /* AnalysisSaveView.swift */; };
 		100000000000000000000038 /* FoodAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003E /* FoodAnalysisTests.swift */; };
+		100000000000000000000039 /* GeminiAnalysisError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000003F /* GeminiAnalysisError.swift */; };
+		10000000000000000000003A /* GeminiConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000040 /* GeminiConfiguration.swift */; };
+		10000000000000000000003B /* GeminiAnalysisPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000041 /* GeminiAnalysisPrompt.swift */; };
+		10000000000000000000003C /* GeminiRequestDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000042 /* GeminiRequestDTO.swift */; };
+		10000000000000000000003D /* GeminiAnalysisSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000043 /* GeminiAnalysisSchema.swift */; };
+		10000000000000000000003E /* GeminiResponseDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000044 /* GeminiResponseDTO.swift */; };
+		10000000000000000000003F /* GeminiResponseValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000045 /* GeminiResponseValidator.swift */; };
+		100000000000000000000040 /* SeedNutritionResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000046 /* SeedNutritionResolver.swift */; };
+		100000000000000000000041 /* GeminiImagePayloadPreparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000047 /* GeminiImagePayloadPreparer.swift */; };
+		100000000000000000000042 /* GeminiAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000048 /* GeminiAPIClient.swift */; };
+		100000000000000000000043 /* GeminiFoodImageAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000049 /* GeminiFoodImageAnalyzer.swift */; };
+		100000000000000000000044 /* GeminiTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004A /* GeminiTestSupport.swift */; };
+		100000000000000000000045 /* GeminiAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004B /* GeminiAPIClientTests.swift */; };
+		100000000000000000000046 /* GeminiValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004C /* GeminiValidationTests.swift */; };
+		100000000000000000000047 /* GeminiAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004D /* GeminiAnalyzerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -138,6 +153,21 @@
 		20000000000000000000003C /* AnalysisResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisResultView.swift; sourceTree = "<group>"; };
 		20000000000000000000003D /* AnalysisSaveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisSaveView.swift; sourceTree = "<group>"; };
 		20000000000000000000003E /* FoodAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodAnalysisTests.swift; sourceTree = "<group>"; };
+		20000000000000000000003F /* GeminiAnalysisError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAnalysisError.swift; sourceTree = "<group>"; };
+		200000000000000000000040 /* GeminiConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiConfiguration.swift; sourceTree = "<group>"; };
+		200000000000000000000041 /* GeminiAnalysisPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAnalysisPrompt.swift; sourceTree = "<group>"; };
+		200000000000000000000042 /* GeminiRequestDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiRequestDTO.swift; sourceTree = "<group>"; };
+		200000000000000000000043 /* GeminiAnalysisSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAnalysisSchema.swift; sourceTree = "<group>"; };
+		200000000000000000000044 /* GeminiResponseDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiResponseDTO.swift; sourceTree = "<group>"; };
+		200000000000000000000045 /* GeminiResponseValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiResponseValidator.swift; sourceTree = "<group>"; };
+		200000000000000000000046 /* SeedNutritionResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedNutritionResolver.swift; sourceTree = "<group>"; };
+		200000000000000000000047 /* GeminiImagePayloadPreparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiImagePayloadPreparer.swift; sourceTree = "<group>"; };
+		200000000000000000000048 /* GeminiAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIClient.swift; sourceTree = "<group>"; };
+		200000000000000000000049 /* GeminiFoodImageAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiFoodImageAnalyzer.swift; sourceTree = "<group>"; };
+		20000000000000000000004A /* GeminiTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTestSupport.swift; sourceTree = "<group>"; };
+		20000000000000000000004B /* GeminiAPIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIClientTests.swift; sourceTree = "<group>"; };
+		20000000000000000000004C /* GeminiValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiValidationTests.swift; sourceTree = "<group>"; };
+		20000000000000000000004D /* GeminiAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAnalyzerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -338,6 +368,10 @@
 				200000000000000000000033 /* ImagePreprocessorTests.swift */,
 				200000000000000000000034 /* CaptureFlowTests.swift */,
 				20000000000000000000003E /* FoodAnalysisTests.swift */,
+				20000000000000000000004A /* GeminiTestSupport.swift */,
+				20000000000000000000004B /* GeminiAPIClientTests.swift */,
+				20000000000000000000004C /* GeminiValidationTests.swift */,
+				20000000000000000000004D /* GeminiAnalyzerTests.swift */,
 			);
 			path = FoodLensTests;
 			sourceTree = "<group>";
@@ -393,6 +427,17 @@
 			children = (
 				200000000000000000000036 /* FoodAnalysisModels.swift */,
 				200000000000000000000037 /* FoodImageAnalyzer.swift */,
+				20000000000000000000003F /* GeminiAnalysisError.swift */,
+				200000000000000000000040 /* GeminiConfiguration.swift */,
+				200000000000000000000041 /* GeminiAnalysisPrompt.swift */,
+				200000000000000000000042 /* GeminiRequestDTO.swift */,
+				200000000000000000000043 /* GeminiAnalysisSchema.swift */,
+				200000000000000000000044 /* GeminiResponseDTO.swift */,
+				200000000000000000000045 /* GeminiResponseValidator.swift */,
+				200000000000000000000046 /* SeedNutritionResolver.swift */,
+				200000000000000000000047 /* GeminiImagePayloadPreparer.swift */,
+				200000000000000000000048 /* GeminiAPIClient.swift */,
+				200000000000000000000049 /* GeminiFoodImageAnalyzer.swift */,
 			);
 			path = Analysis;
 			sourceTree = "<group>";
@@ -553,6 +598,17 @@
 				100000000000000000000035 /* AnalysisFlowView.swift in Sources */,
 				100000000000000000000036 /* AnalysisResultView.swift in Sources */,
 				100000000000000000000037 /* AnalysisSaveView.swift in Sources */,
+				100000000000000000000039 /* GeminiAnalysisError.swift in Sources */,
+				10000000000000000000003A /* GeminiConfiguration.swift in Sources */,
+				10000000000000000000003B /* GeminiAnalysisPrompt.swift in Sources */,
+				10000000000000000000003C /* GeminiRequestDTO.swift in Sources */,
+				10000000000000000000003D /* GeminiAnalysisSchema.swift in Sources */,
+				10000000000000000000003E /* GeminiResponseDTO.swift in Sources */,
+				10000000000000000000003F /* GeminiResponseValidator.swift in Sources */,
+				100000000000000000000040 /* SeedNutritionResolver.swift in Sources */,
+				100000000000000000000041 /* GeminiImagePayloadPreparer.swift in Sources */,
+				100000000000000000000042 /* GeminiAPIClient.swift in Sources */,
+				100000000000000000000043 /* GeminiFoodImageAnalyzer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -571,6 +627,10 @@
 				10000000000000000000002D /* ImagePreprocessorTests.swift in Sources */,
 				10000000000000000000002E /* CaptureFlowTests.swift in Sources */,
 				100000000000000000000038 /* FoodAnalysisTests.swift in Sources */,
+				100000000000000000000044 /* GeminiTestSupport.swift in Sources */,
+				100000000000000000000045 /* GeminiAPIClientTests.swift in Sources */,
+				100000000000000000000046 /* GeminiValidationTests.swift in Sources */,
+				100000000000000000000047 /* GeminiAnalyzerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -626,6 +686,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 99P54A664N;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FoodLens/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FoodLens;
 				INFOPLIST_KEY_NSCameraUsageDescription = "음식 사진을 촬영하기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -651,6 +712,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 99P54A664N;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FoodLens/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FoodLens;
 				INFOPLIST_KEY_NSCameraUsageDescription = "음식 사진을 촬영하기 위해 카메라를 사용합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

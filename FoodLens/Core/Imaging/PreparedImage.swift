@@ -14,6 +14,7 @@ struct PreparedImage: Hashable, Sendable {
 enum ImagePreprocessingError: LocalizedError, Equatable {
     case invalidImageData
     case encodingFailed
+    case outputTooLarge
     case alreadyProcessing
     case cancelled
 
@@ -23,6 +24,8 @@ enum ImagePreprocessingError: LocalizedError, Equatable {
             return "이미지를 읽을 수 없어요. 다른 사진을 선택해 주세요."
         case .encodingFailed:
             return "이미지를 준비하지 못했어요. 다시 시도해 주세요."
+        case .outputTooLarge:
+            return "사진 용량이 너무 커요. 다른 사진을 선택해 주세요."
         case .alreadyProcessing:
             return "이미지를 이미 준비하고 있어요."
         case .cancelled:

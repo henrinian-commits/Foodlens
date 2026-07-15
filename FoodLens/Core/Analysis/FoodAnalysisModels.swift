@@ -1,5 +1,32 @@
 import Foundation
 
+enum FoodAnalysisFailureReason: String, Equatable, Sendable {
+    case notFood = "not_food"
+    case tooBlurry = "too_blurry"
+    case tooDark = "too_dark"
+    case occluded
+    case unknown
+
+    init(modelValue: String) {
+        self = Self(rawValue: modelValue.trimmingCharacters(in: .whitespacesAndNewlines)) ?? .unknown
+    }
+
+    var userMessage: String {
+        switch self {
+        case .notFood:
+            "사진에서 음식을 찾지 못했어요."
+        case .tooBlurry:
+            "사진이 흐려요. 카메라를 고정하고 음식에 초점을 맞춰 다시 촬영해 주세요."
+        case .tooDark:
+            "사진이 너무 어두워요. 밝은 곳에서 다시 촬영해 주세요."
+        case .occluded:
+            "음식이 가려져 있어요. 음식 전체가 보이도록 다시 촬영해 주세요."
+        case .unknown:
+            "사진에서 음식을 확인하기 어려워요. 더 선명한 사진으로 다시 시도해 주세요."
+        }
+    }
+}
+
 struct AnalysisWarning: Identifiable, Equatable, Sendable {
     let id: UUID
     let candidateID: UUID?
@@ -14,16 +41,35 @@ struct AnalysisWarning: Identifiable, Equatable, Sendable {
 
 struct FoodAnalysisResult: Equatable, Sendable {
     let id: UUID
+    let isAnalyzable: Bool
+    let failureReason: FoodAnalysisFailureReason?
     var candidates: [FoodCandidate]
     var warnings: [AnalysisWarning]
 
-    init(id: UUID = UUID(), candidates: [FoodCandidate], warnings: [AnalysisWarning] = []) {
+    init(
+        id: UUID = UUID(),
+        isAnalyzable: Bool = true,
+        failureReason: FoodAnalysisFailureReason? = nil,
+        candidates: [FoodCandidate],
+        warnings: [AnalysisWarning] = []
+    ) {
         self.id = id
+        self.isAnalyzable = isAnalyzable
+        self.failureReason = failureReason
         self.candidates = candidates
         self.warnings = warnings
     }
 
-    var isPartial: Bool { !warnings.isEmpty || candidates.contains(where: \.requiresConfirmation) }
+    var isPartial: Bool {
+        isAnalyzable && (!warnings.isEmpty || candidates.contains(where: \.requiresConfirmation))
+    }
+}
+
+struct FoodPosition: Equatable, Sendable {
+    let x: Double
+    let y: Double
+    let width: Double
+    let height: Double
 }
 
 struct FoodCandidate: Identifiable, Equatable, Sendable {
@@ -35,6 +81,8 @@ struct FoodCandidate: Identifiable, Equatable, Sendable {
     var majorIngredients: [String]
     var portion: PortionEstimate
     var nutrition: NutritionFacts
+    var nutritionSource: NutritionSource
+    var position: FoodPosition?
     var confidence: Double
     var isUserEdited: Bool
     var requiresConfirmation: Bool
@@ -42,8 +90,9 @@ struct FoodCandidate: Identifiable, Equatable, Sendable {
     init(
         id: UUID = UUID(), name: String, searchName: String = "", category: String = "",
         preparation: String = "", majorIngredients: [String] = [], portion: PortionEstimate,
-        nutrition: NutritionFacts, confidence: Double = 0.5, isUserEdited: Bool = false,
-        requiresConfirmation: Bool = false
+        nutrition: NutritionFacts, nutritionSource: NutritionSource = .manual,
+        position: FoodPosition? = nil, confidence: Double = 0.5,
+        isUserEdited: Bool = false, requiresConfirmation: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -53,6 +102,8 @@ struct FoodCandidate: Identifiable, Equatable, Sendable {
         self.majorIngredients = majorIngredients
         self.portion = portion
         self.nutrition = nutrition
+        self.nutritionSource = nutritionSource
+        self.position = position
         self.confidence = min(max(confidence.isFinite ? confidence : 0, 0), 1)
         self.isUserEdited = isUserEdited
         self.requiresConfirmation = requiresConfirmation

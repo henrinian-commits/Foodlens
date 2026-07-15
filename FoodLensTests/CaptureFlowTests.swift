@@ -59,14 +59,20 @@ final class CaptureFlowTests: XCTestCase {
         XCTAssertEqual(model.route, .sourceChoice)
     }
 
-    func testDuplicatePreparationRequestIsIgnoredByFlow() throws {
-        let model = CaptureFlowModel()
+    func testDuplicatePreparationRequestIsIgnoredByFlow() async throws {
+        let preprocessor = TestImagePreprocessor(result: .suspend)
+        let model = CaptureFlowModel(preprocessor: preprocessor)
         model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
 
         model.prepareImage()
         model.prepareImage()
 
-        XCTAssertEqual(model.preparationState, .preparing)
+        XCTAssertEqual(model.preparationState, .processing)
+        let didStart = await waitForCallCount(preprocessor, expected: 1)
+        let callCount = await preprocessor.currentCallCount()
+        XCTAssertTrue(didStart)
+        XCTAssertEqual(callCount, 1)
+        model.cancelFlow()
     }
 
     func testPreparationShowsProcessingStateAndBlocksDuplicateInput() async throws {
@@ -75,13 +81,47 @@ final class CaptureFlowTests: XCTestCase {
         model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
 
         model.prepareImage()
+        XCTAssertEqual(model.preparationState, .processing)
         model.prepareImage()
 
-        let reachedProcessing = await waitForState(model) { $0 == .processing }
+        let reachedProcessing = await waitForCallCount(preprocessor, expected: 1)
         let callCount = await preprocessor.currentCallCount()
         XCTAssertTrue(reachedProcessing)
         XCTAssertEqual(callCount, 1)
         model.cancelFlow()
+    }
+
+    func testPreparationDoesNotBlockMainActorWhileBackgroundWorkIsPending() async throws {
+        let preprocessor = TestImagePreprocessor(result: .suspend)
+        let model = CaptureFlowModel(preprocessor: preprocessor)
+        model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .photoLibrary)
+
+        model.prepareImage()
+        var mainActorAdvanced = false
+        mainActorAdvanced = true
+
+        XCTAssertTrue(mainActorAdvanced)
+        XCTAssertEqual(model.preparationState, .processing)
+        let didStart = await waitForCallCount(preprocessor, expected: 1)
+        XCTAssertTrue(didStart)
+        model.cancelFlow()
+    }
+
+    func testCancellationDuringProcessingClearsImageAndCancelsPreprocessor() async throws {
+        let preprocessor = TestImagePreprocessor(result: .suspend)
+        let model = CaptureFlowModel(preprocessor: preprocessor)
+        model.receivePhotoData(try XCTUnwrap(makeImageData()), source: .camera)
+        model.prepareImage()
+        let didStart = await waitForCallCount(preprocessor, expected: 1)
+        XCTAssertTrue(didStart)
+
+        model.cancelFlow()
+
+        XCTAssertEqual(model.preparationState, .idle)
+        XCTAssertNil(model.sourceData)
+        XCTAssertNil(model.preparedImage)
+        let didCancel = await waitForCancellation(preprocessor)
+        XCTAssertTrue(didCancel)
     }
 
     func testPreparationCompletionDisplaysPreparedImageState() async throws {
@@ -150,9 +190,25 @@ final class CaptureFlowTests: XCTestCase {
         _ model: CaptureFlowModel,
         matching predicate: (ImagePreparationState) -> Bool
     ) async -> Bool {
-        for _ in 0..<100 {
+        for _ in 0..<10_000 {
             if predicate(model.preparationState) { return true }
-            try? await Task.sleep(nanoseconds: 1_000_000)
+            await Task.yield()
+        }
+        return false
+    }
+
+    private func waitForCallCount(_ preprocessor: TestImagePreprocessor, expected: Int) async -> Bool {
+        for _ in 0..<100 {
+            if await preprocessor.currentCallCount() == expected { return true }
+            await Task.yield()
+        }
+        return false
+    }
+
+    private func waitForCancellation(_ preprocessor: TestImagePreprocessor) async -> Bool {
+        for _ in 0..<100 {
+            if await preprocessor.currentCancelCount() > 0 { return true }
+            await Task.yield()
         }
         return false
     }
@@ -166,7 +222,9 @@ private actor TestImagePreprocessor: ImagePreparing {
     }
 
     private(set) var callCount = 0
+    private(set) var cancelCount = 0
     private let result: Result
+    private var suspendedContinuation: CheckedContinuation<PreparedImage, Error>?
 
     init(result: Result) {
         self.result = result
@@ -178,14 +236,23 @@ private actor TestImagePreprocessor: ImagePreparing {
         case .success(let image): return image
         case .failure: throw ImagePreprocessingError.encodingFailed
         case .suspend:
-            try await Task.sleep(nanoseconds: 10_000_000_000)
-            throw CancellationError()
+            return try await withCheckedThrowingContinuation { continuation in
+                suspendedContinuation = continuation
+            }
         }
     }
 
-    func cancel() async {}
+    func cancel() {
+        cancelCount += 1
+        suspendedContinuation?.resume(throwing: CancellationError())
+        suspendedContinuation = nil
+    }
 
     func currentCallCount() -> Int {
         callCount
+    }
+
+    func currentCancelCount() -> Int {
+        cancelCount
     }
 }

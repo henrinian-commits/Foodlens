@@ -80,7 +80,11 @@ struct TodayView: View {
                 MealEditorView(meal: meal, repository: appContainer.repository)
             }
             .fullScreenCover(isPresented: $isCaptureFlowPresented) {
-                CaptureFlowView(repository: appContainer.repository, existingMeals: meals)
+                CaptureFlowView(
+                    analyzers: appContainer.foodImageAnalyzers,
+                    repository: appContainer.repository,
+                    existingMeals: meals
+                )
             }
             .alert("식사를 삭제할까요?", isPresented: deleteAlert) {
                 Button("취소", role: .cancel) { mealPendingDeletion = nil }

@@ -7,79 +7,82 @@
 - 2단계: SwiftData `SchemaV1` 저장 계층
 - 3단계: 온보딩과 영양 목표 계산
 - 4단계: Today, History, 직접 음식 추가, 편집, 삭제
-- 5단계: 카메라 촬영, 사진 보관함 선택, 이미지 확인과 전처리
-- 6단계: Mock 음식 분석, 후보 검토·편집, 다중 음식 식사 저장
-- `MealEntry`와 `FoodEntry` 계층에 맞춘 식사 편집 UX
+- 5단계: 카메라 촬영, 사진 선택, 확인과 전처리
+- 6단계: Mock 음식 분석, 후보 검토·편집, 다중 음식 저장
+- 7단계: Gemini 음식 식별과 양 추정, 구조화 응답 검증, 임시 SeedNutrition 매칭
 
-## 주요 설계 결정
+## 7단계 설계
 
-- 앱은 iOS 17+와 SwiftUI를 기준으로 한다.
-- 로컬 영속성은 SwiftData `SchemaV1`을 사용한다.
-- `SchemaV1`에는 `UserProfile`, `NutritionGoal`, `MealEntry`, `FoodEntry`, `AppSettings`가 포함된다.
-- `MealEntry`는 식사 단위 정보와 여러 `FoodEntry`의 관계를 관리한다.
-- 하나의 `MealEntry`에 여러 `FoodEntry`를 저장할 수 있다.
-- 식사 영양 합계는 각 `FoodEntry`의 저장된 영양 스냅샷 합계다.
-- `MealEntry` 삭제 시 연결된 `FoodEntry`는 cascade 삭제된다.
-- 마지막 `FoodEntry` 삭제 시 빈 `MealEntry`도 삭제한다.
-- 비즈니스 로직과 저장 처리는 View 밖의 도메인, ViewModel, Repository 계층에 둔다.
-- AVFoundation 세션은 `CameraSessionController`의 전용 serial queue에서 관리한다.
-- 사진 선택은 전체 보관함 권한이 필요 없는 `PhotosPicker`를 사용한다.
-- 촬영 도움말의 “다시 보지 않기”는 SwiftData가 아닌 `UserDefaults`에 저장한다.
-- 원본과 전처리 사진은 영구 저장하거나 SwiftData 모델에 연결하지 않는다.
-- `SchemaV1`은 5단계에서 변경하지 않았다.
-- 분석 모델은 SwiftData와 분리된 일시적 값 타입이며 `FoodImageAnalyzer` 프로토콜로 Mock과 실제 구현 경계를 둔다.
-- 하나의 분석 결과는 `MealEntry` 하나로 저장하고 후보마다 `FoodEntry` 하나를 생성한다.
-- 기존 식사 선택 시 MealEntry를 추가하지 않고 여러 FoodEntry를 한 번에 추가한다.
-- 분석 사진과 `PreparedImage`는 저장하지 않고 저장 완료·취소 시 메모리에서 정리한다.
-- `SchemaV1`은 6단계에서도 변경하지 않았다.
+- `FoodImageAnalyzer` 프로토콜과 `MockFoodImageAnalyzer`를 유지한다.
+- `GeminiFoodImageAnalyzer`가 이미지 준비, API client, validator, nutrition resolver를 조합한다.
+- `GeminiAPIClient`는 `URLSession` 기반이며 HTTP transport, logger, sleeper를 주입할 수 있다.
+- 요청은 inline `image/jpeg`, 한국 음식 분석 prompt, response schema, request ID를 포함한다.
+- 기본 모델은 `GeminiConfiguration.defaultModelName` 한 곳에서 관리한다.
+- `GeminiResponseValidator`가 schema version, food count, index, 문자열과 배열 길이, 양 범위, confidence, bounding box를 검증한다.
+- Gemini DTO에는 영양값 필드가 없다.
+- `SeedNutritionResolver`는 Gemini 이름과 검색어를 제한된 seed와 매칭하고 예상량에 비례한 샘플 영양값을 만든다.
+- 미매칭 음식과 Gemini 확인 질문이 있는 음식은 사용자 확인 전 저장할 수 없다.
+- `SchemaV1`은 변경하지 않았다.
 
-## Mock 분석
+## 이미지 전송
 
-- 기본 시나리오는 흰밥, 계란말이, 김치 후보를 반환한다.
-- 여러 음식, 음식 1개, 부분 성공, 분석 불가, 오류, 느린 응답, 취소 시나리오를 지원한다.
-- 현재 결과는 사진 내용을 실제 인식한 값이 아니다.
-- Gemini, 식약처, USDA, Firebase 요청은 없다.
-- 후보 수정 시 중량 변화에 따라 영양값을 자동 비례 계산하지 않는다.
+- 기존 전처리는 방향 정규화, 긴 변 1600px 제한, JPEG 압축, 메타데이터 제거를 수행한다.
+- Gemini 전송 직전 실제 `jpegData.count`를 기준으로 2,000,000바이트 hard limit를 적용한다.
+- 초과 JPEG는 긴 변과 품질을 단계적으로 더 낮춘다.
+- 여전히 초과하거나 유효한 JPEG가 아니면 API를 호출하지 않는다.
+- Base64 인코딩으로 이미지 payload가 약 33% 증가함을 전제로 binary limit를 먼저 적용한다.
 
-## 이미지 전처리
+## 오류와 재시도
 
-- 입력 방향을 실제 픽셀 방향으로 정규화한다.
-- 종횡비를 유지하며 긴 변을 최대 1600px로 제한한다.
-- JPEG 품질을 0.86부터 0.55까지 단계적으로 낮춰 2,000,000바이트 이하를 목표로 한다.
-- GPS, 원본 EXIF 사용자 정보, TIFF 메타데이터를 전달하지 않는다.
-- 결과는 JPEG 데이터, 픽셀 크기, 바이트 수, MIME type, 전처리 버전을 가진 `PreparedImage`다.
+- API 키 없음, Release 직접 호출 금지, 오프라인, timeout, 취소, 400, 401/403, 413, 429, 5xx를 구분한다.
+- safety filter, 빈 응답, JSON decode 실패, semantic validation 실패, 분석 불가 사진을 구분한다.
+- 429와 5xx만 exponential backoff와 jitter로 최대 2회 재시도한다.
+- UI에는 기술 오류나 Gemini 원문 대신 사용자 행동 중심 메시지를 표시한다.
+- 실패 화면은 다시 시도, 다른 사진 선택, 직접 음식 추가, 취소를 제공한다.
+- 분석 불가 상태는 일반 기술 실패와 별도 표시한다.
+
+## 키와 런타임 선택
+
+- Preview와 XCTest는 Mock 또는 stub을 사용한다.
+- Debug는 `Config/Secrets.xcconfig`의 키가 있을 때만 Gemini를 사용한다.
+- Debug 키가 없으면 충돌 없이 설정 오류를 표시한다.
+- Release는 Secrets 파일을 include하지 않고 `#if DEBUG` 밖에서 직접 analyzer를 생성하지 않는다.
+- xcconfig 주입 키도 Debug 앱 바이너리에 포함되므로 개인 테스트 전용이다.
+- TestFlight 전 서버 프록시 전환이 필수 TODO다.
+
+## 로그 정책
+
+- 기록: request ID, 상태 코드, 지연 시간, JPEG byte 수, 모델명, attempt, 결과 유형
+- 금지: API 키, Base64, 사용자 사진, 전체 Gemini 응답, 민감한 prompt 데이터
 
 ## 검증 상태
 
-- 전체 테스트: 72/72 통과
-- clean build: 성공
+- 전체 테스트: 105/105 통과
+- 기존 테스트 회귀: 72/72 포함
+- 실제 Gemini 네트워크 호출: 기본 test suite에 없음
+- Debug 시뮬레이터 build: 성공
 - 컴파일 오류: 0
+- 실제 compiler warning: 0
 
-## 알려진 비문제 로그
+알려진 비문제 로그:
 
 ```text
 Metadata extraction skipped. No AppIntents.framework dependency found.
 ```
 
-AppIntents를 사용하지 않아서 발생하는 skip 로그다. 기능 구현 대상으로 취급하지 않는다.
-
-## 미구현 기능
-
-- Gemini 연동
-- 음식 인식과 영양정보 계산
-- Firebase 연동
-- 식약처 API 연동
-- 음식 사진 영구 저장
-- LiDAR와 다중 각도 촬영
-- 바코드
-- HealthKit 연동
-- iCloud 동기화
+AppIntents를 사용하지 않아 발생하는 skip 로그다.
 
 ## 다음 단계
 
-`FoodImageAnalyzer`의 실제 Gemini 구현과 안전한 서버 경계를 설계한다. 현재 2MB 압축은 목표값이므로 전송 단계에서 2MB hard limit 또는 추가 리사이즈를 적용하는 작업이 후속 TODO다.
+- 식약처 또는 별도 영양 데이터 API와 `NutritionRepository` 구현
+- TestFlight 전 서버 프록시 구현과 직접 키 제거
+- 개인 음식 fixture를 사용한 실제 Gemini 계약 수동 확인
 
-## 기기 확인 범위
+## 아직 구현하지 않음
 
-- iPhone 17 시뮬레이터에서 `PhotosPicker`, 전처리, 카메라 미지원 상태를 확인한다.
-- 실제 카메라 preview, 촬영, 권한 흐름은 iPhone 17 실기기에서 추가 확인이 필요하다.
+- Firebase
+- 서버리스 프록시
+- 식약처 및 USDA API
+- 사진 영구 저장
+- LiDAR, HealthKit, iCloud
+- TestFlight와 App Store 배포

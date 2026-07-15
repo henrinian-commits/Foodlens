@@ -47,6 +47,7 @@ final class CandidateEditorModel {
             maximumAmount: maximum, unit: unit, count: count, servingDescription: original.portion.servingDescription)
         edited.nutrition = NutritionFacts(energyKcal: energy, carbohydrateGrams: carbohydrate,
             proteinGrams: protein, fatGrams: fat)
+        edited.nutritionSource = .manual
         edited.isUserEdited = true
         edited.requiresConfirmation = false
         errorMessage = nil

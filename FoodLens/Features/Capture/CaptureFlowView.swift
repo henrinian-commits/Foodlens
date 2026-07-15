@@ -33,10 +33,16 @@ struct CaptureFlowView: View {
 
     let repository: SwiftDataRepository?
     let existingMeals: [MealEntry]
+    let analyzers: FoodImageAnalyzerSet
 
     private let guidancePreference = CaptureGuidancePreference()
 
-    init(repository: SwiftDataRepository? = nil, existingMeals: [MealEntry] = []) {
+    init(
+        analyzers: FoodImageAnalyzerSet = .mock,
+        repository: SwiftDataRepository? = nil,
+        existingMeals: [MealEntry] = []
+    ) {
+        self.analyzers = analyzers
         self.repository = repository
         self.existingMeals = existingMeals
     }
@@ -44,7 +50,12 @@ struct CaptureFlowView: View {
     var body: some View {
         Group {
             if let analysisImage {
-                AnalysisFlowView(image: analysisImage, repository: repository, existingMeals: existingMeals) {
+                AnalysisFlowView(
+                    image: analysisImage,
+                    analyzers: analyzers,
+                    repository: repository,
+                    existingMeals: existingMeals
+                ) {
                     self.analysisImage = nil
                     model.returnToSourceChoice()
                     showsPhotoPicker = true
@@ -239,6 +250,7 @@ struct CaptureFlowView: View {
         }
         .padding(DesignTokens.Spacing.standard)
         .background(.bar)
+        .disabled(model.isPreparingImage)
     }
 
     private var errorAlert: Binding<Bool> {

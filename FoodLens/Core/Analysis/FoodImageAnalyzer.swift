@@ -4,6 +4,15 @@ protocol FoodImageAnalyzer {
     func analyze(_ image: PreparedImage) async throws -> FoodAnalysisResult
 }
 
+struct FoodImageAnalyzerSet {
+    let fast: any FoodImageAnalyzer
+    let accurate: any FoodImageAnalyzer
+
+    static var mock: FoodImageAnalyzerSet {
+        FoodImageAnalyzerSet(fast: MockFoodImageAnalyzer(), accurate: MockFoodImageAnalyzer())
+    }
+}
+
 enum FoodAnalysisError: LocalizedError {
     case unavailable
     case mockFailure
@@ -38,7 +47,12 @@ struct MockFoodImageAnalyzer: FoodImageAnalyzer {
             var candidates = Self.standardCandidates
             candidates[2].requiresConfirmation = true
             return .init(candidates: candidates, warnings: [.init(candidateID: candidates[2].id, message: "김치의 양을 확인해 주세요.")])
-        case .unable: return .init(candidates: [], warnings: [.init(message: "음식을 구분하기 어려워요.")])
+        case .unable:
+            return .init(
+                isAnalyzable: false,
+                failureReason: .unknown,
+                candidates: []
+            )
         case .error: throw FoodAnalysisError.mockFailure
         }
     }
@@ -54,6 +68,7 @@ struct MockFoodImageAnalyzer: FoodImageAnalyzer {
         FoodCandidate(name: name, category: "한식", portion: .init(estimatedAmount: amount,
             minimumAmount: range.lowerBound, maximumAmount: range.upperBound, unit: .gram,
             count: 1, servingDescription: "추정 1인분"), nutrition: .init(energyKcal: kcal,
-            carbohydrateGrams: carbs, proteinGrams: protein, fatGrams: fat), confidence: confidence)
+            carbohydrateGrams: carbs, proteinGrams: protein, fatGrams: fat),
+            nutritionSource: .seed, confidence: confidence)
     }
 }
