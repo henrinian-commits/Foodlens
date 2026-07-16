@@ -3,86 +3,104 @@
 ## 완료 단계
 
 - 0단계: Xcode 프로젝트와 디자인 시스템
-- 1단계: Today, History, Statistics, Settings 기본 4탭 UI
+- 1단계: Today, History, Statistics, Settings 4탭 UI
 - 2단계: SwiftData `SchemaV1` 저장 계층
 - 3단계: 온보딩과 영양 목표 계산
-- 4단계: Today, History, 직접 음식 추가, 편집, 삭제
-- 5단계: 카메라 촬영, 사진 선택, 확인과 전처리
-- 6단계: Mock 음식 분석, 후보 검토·편집, 다중 음식 저장
-- 7단계: Gemini 음식 식별과 양 추정, 구조화 응답 검증, 임시 SeedNutrition 매칭
+- 4단계: 기록 생성·편집·삭제, 여러 음식이 포함된 식사
+- 5단계: 카메라, 사진 선택, 확인, 비동기 전처리
+- 6단계: Mock 분석, 후보 검토·편집, 다중 음식 저장
+- 7단계: Gemini fast/accurate 음식 식별, 부분 성공과 후보별 검증
+- 8A단계: Seed와 식약처 영양 검색, 일반화 후보 매칭·선택, 중량 환산, snapshot 저장
 
-## 7단계 설계
+## 8A 설계
 
-- `FoodImageAnalyzer` 프로토콜과 `MockFoodImageAnalyzer`를 유지한다.
-- `GeminiFoodImageAnalyzer`가 이미지 준비, API client, validator, nutrition resolver를 조합한다.
-- `GeminiAPIClient`는 `URLSession` 기반이며 HTTP transport, logger, sleeper를 주입할 수 있다.
-- 요청은 inline `image/jpeg`, 한국 음식 분석 prompt, response schema, request ID를 포함한다.
-- 기본 모델은 `GeminiConfiguration.defaultModelName` 한 곳에서 관리한다.
-- `GeminiResponseValidator`가 schema version, food count, index, 문자열과 배열 길이, 양 범위, confidence, bounding box를 검증한다.
-- Gemini DTO에는 영양값 필드가 없다.
-- `SeedNutritionResolver`는 Gemini 이름과 검색어를 제한된 seed와 매칭하고 예상량에 비례한 샘플 영양값을 만든다.
-- 미매칭 음식과 Gemini 확인 질문이 있는 음식은 사용자 확인 전 저장할 수 없다.
-- `SchemaV1`은 변경하지 않았다.
+- Gemini는 음식 식별과 예상 중량만 담당한다. 영양값을 생성하지 않는다.
+- `CompositeNutritionRepository`는 Seed 명확한 일치 후 식약처를 검색한다.
+- `MFDSNutritionRepository`는 공식 GET 계약과 실제 JSON array 응답을 지원한다.
+- Swagger의 중첩 `items.item` 형태도 호환 decode한다.
+- `NutritionNormalizer`가 입력을 이름, canonical 이름, 핵심 음식, 수식어, 조리법, 재료, 분류, 제품, 단위가 있는 `NutritionSearchIntent`로 변환한다.
+- 중앙 어휘는 작은 exact 동의어·상하위 head·조리법 규칙을 관리한다. 상하위·조리법·복합 관계는 자동 동의어 통합하지 않는다.
+- 원본명, 공백 정규화명, 동의어, Gemini 검색어, 수식어 축약명, 핵심 fallback을 최대 8개 생성하고 정보 손실 등급을 보존한다.
+- `MFDSNutritionRepository`가 여러 검색 결과를 식품 코드 또는 정규화 이름·기준량으로 중복 제거한다. 특정 검색 결과가 모두 비었을 때만 generic fallback을 실행한다.
+- `NutritionMatcher`가 이름·동의어·핵심 음식·수식어·조리법·분류·재료·제품·단위 점수와 누락·충돌·검색 정보 손실 감점을 기록한다.
+- 자동 선택은 낮은 모호성 exact, 중간 모호성의 완전한 요소 일치와 충분한 점수 차이로 분리한다. 포괄·제품·복합 음식과 generic fallback은 사용자 선택을 우선한다. UI 후보는 최대 5개다.
+- `흰쌀밥`, `흰밥`, `쌀밥`, `백미밥`, `백미`, `밥`은 중앙 alias 사전의 흰쌀밥 군이다. 현미밥·잡곡밥·흑미밥·볶음밥은 별도다.
+- `NutritionCalculator`가 명확한 동일 단위 기준량만 예상·최소·최대 중량으로 비례 환산한다.
+- kcal는 정수, 탄수화물·단백질·지방은 소수점 1자리로 반올림한다.
+- `PortionEstimate.count`는 이미 총 예상량에 반영된 의미라 다시 곱하지 않는다.
+- 후보 선택·직접 입력 시 식사 합계가 즉시 갱신된다.
+- 식약처 미검색·네트워크 실패는 Gemini 음식 후보를 보존한다.
 
-## 이미지 전송
+## API 계약
 
-- 기존 전처리는 방향 정규화, 긴 변 1600px 제한, JPEG 압축, 메타데이터 제거를 수행한다.
-- Gemini 전송 직전 실제 `jpegData.count`를 기준으로 2,000,000바이트 hard limit를 적용한다.
-- 초과 JPEG는 긴 변과 품질을 단계적으로 더 낮춘다.
-- 여전히 초과하거나 유효한 JPEG가 아니면 API를 호출하지 않는다.
-- Base64 인코딩으로 이미지 payload가 약 33% 증가함을 전제로 binary limit를 먼저 적용한다.
+- 데이터: 공공데이터포털 ID `15127578`, 식품의약품안전처 식품영양성분DB정보
+- Endpoint: `getFoodNtrCpntDbInq02`
+- 인증: `serviceKey`
+- 페이지: `pageNo`, `numOfRows`
+- 음식명 검색: `FOOD_NM_KR`
+- JSON 지정: `type=json`
+- 영양 기준: `SERVING_SIZE`
+- 에너지·단백질·지방·탄수화물: `AMT_NUM1`, `AMT_NUM3`, `AMT_NUM4`, `AMT_NUM6`
 
-## 오류와 재시도
+DTO는 식품 코드·명칭·분류·DB 구분·대표명·업체·출처·기준량·1회 참고량·식품 중량·기준일을 보존한다. 숫자와 단위를 정규화하고 유효한 기준량과 4개 핵심 영양값이 없는 행은 제외한다. g/ml 불일치는 사용자 확인 상태다.
 
-- API 키 없음, Release 직접 호출 금지, 오프라인, timeout, 취소, 400, 401/403, 413, 429, 5xx를 구분한다.
-- safety filter, 빈 응답, JSON decode 실패, semantic validation 실패, 분석 불가 사진을 구분한다.
-- 429와 5xx만 exponential backoff와 jitter로 최대 2회 재시도한다.
-- UI에는 기술 오류나 Gemini 원문 대신 사용자 행동 중심 메시지를 표시한다.
-- 실패 화면은 다시 시도, 다른 사진 선택, 직접 음식 추가, 취소를 제공한다.
-- 분석 불가 상태는 일반 기술 실패와 별도 표시한다.
+## 상태와 UI
 
-## 키와 런타임 선택
+- 자동 매칭: 계산된 영양, 사용한 식약처 음식명, 출처, 변경 행동
+- 복수 후보: 식품명, 분류, 업체·출처, 기준량당 영양 표시와 사용자 선택
+- 후보 없음: 이름·예상량 보존, 검색어 수정, 재검색, 직접 입력, 삭제
+- 단위 불일치: g/ml 자동 변환 금지와 단위 확인 안내
+- 원격 오류: Gemini 후보와 기존 입력 유지, 사용자 재검색 가능
+- 취소: 선택 전 후보 상태 복원
+- 음식 검토: `accepted`, `needsReview`, `invalid`
+- 중량 검토: `accepted`, `needsReview`, `invalid`
+- 영양 상태: `idle`, `searching`, `automaticMatch`, `selectedMatch`, `needsSelection`, `notFound`, `unitMismatch`, `configurationError`, `networkError`, `manual`
+- 모든 검색 성공·빈 결과·오류·취소 경로에서 `searching` 종료
+- 상단 요약은 음식명·중량·영양정보 검토 개수를 따로 표시
 
-- Preview와 XCTest는 Mock 또는 stub을 사용한다.
-- Debug는 `Config/Secrets.xcconfig`의 키가 있을 때만 Gemini를 사용한다.
-- Debug 키가 없으면 충돌 없이 설정 오류를 표시한다.
-- Release는 Secrets 파일을 include하지 않고 `#if DEBUG` 밖에서 직접 analyzer를 생성하지 않는다.
-- xcconfig 주입 키도 Debug 앱 바이너리에 포함되므로 개인 테스트 전용이다.
-- TestFlight 전 서버 프록시 전환이 필수 TODO다.
+## 저장·캐시
 
-## 로그 정책
+- `SchemaV1` 변경 없음
+- 확정 영양 snapshot과 기존 source ID/display 필드 사용
+- 이미 저장된 기록 자동 변경 없음
+- actor 메모리 캐시: 성공 24시간, 빈 결과 15분
+- 인증·서버 오류는 캐시하지 않음
+- 캐시 삭제 API 준비 완료
 
-- 기록: request ID, 상태 코드, 지연 시간, JPEG byte 수, 모델명, attempt, 결과 유형
-- 금지: API 키, Base64, 사용자 사진, 전체 Gemini 응답, 민감한 prompt 데이터
+## 키와 배포 경계
+
+- Debug: `MFDS_API_KEY_VALUE`를 `Secrets.xcconfig`에서 `MFDS_API_KEY` bundle key로 전달
+- 키 없음: Seed와 직접 입력 유지, 원격 검색만 친화적 설정 오류
+- Release: Gemini·식약처 직접 호출 없음, 키 빈 값
+- 키, 전체 URL, 원본 응답은 로그 금지
+- TestFlight 전 서버 프록시 또는 안전한 키 관리 필수 TODO
 
 ## 검증 상태
 
-- 전체 테스트: 105/105 통과
-- 기존 테스트 회귀: 72/72 포함
-- 실제 Gemini 네트워크 호출: 기본 test suite에 없음
-- Debug 시뮬레이터 build: 성공
-- 컴파일 오류: 0
-- 실제 compiler warning: 0
+- 전체 자동 테스트: 198개 통과, live 계약 1개 기본 skip, 실패 0
+- 공식 JSON fixture DTO 계약 통과
+- 실제 비개인 식약처 검색 6개 계약 test 통과, decode·정규화·매칭 통과
+- Debug test build 성공
+- `SchemaV1` 변경 없음
+- compiler warning 0
 
-알려진 비문제 로그:
+비문제 로그:
 
 ```text
 Metadata extraction skipped. No AppIntents.framework dependency found.
 ```
 
-AppIntents를 사용하지 않아 발생하는 skip 로그다.
-
 ## 다음 단계
 
-- 식약처 또는 별도 영양 데이터 API와 `NutritionRepository` 구현
-- TestFlight 전 서버 프록시 구현과 직접 키 제거
-- 개인 음식 fixture를 사용한 실제 Gemini 계약 수동 확인
+- 실기기에서 실제 Gemini 음식 후보와 식약처 선택·저장 흐름 확인
+- 앱 데이터 삭제에서 영양 검색 cache clear 연결
+- TestFlight 전 서버 프록시와 안전한 키 관리
 
 ## 아직 구현하지 않음
 
-- Firebase
-- 서버리스 프록시
-- 식약처 및 USDA API
+- USDA, Firebase, 서버리스 프록시
+- 바코드, OCR 제품명 인식
 - 사진 영구 저장
-- LiDAR, HealthKit, iCloud
-- TestFlight와 App Store 배포
+- HealthKit, iCloud, LiDAR
+- 기존 기록 일괄 재계산, `SchemaV2`
+- TestFlight, App Store 배포
