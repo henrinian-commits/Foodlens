@@ -82,6 +82,7 @@ struct TodayView: View {
             .fullScreenCover(isPresented: $isCaptureFlowPresented) {
                 CaptureFlowView(
                     analyzers: appContainer.foodImageAnalyzers,
+                    nutritionRepository: appContainer.nutritionRepository,
                     repository: appContainer.repository,
                     existingMeals: meals
                 )

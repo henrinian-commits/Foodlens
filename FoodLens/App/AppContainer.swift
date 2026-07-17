@@ -10,18 +10,21 @@ struct AppContainer {
     let runtime: Runtime
     let repository: SwiftDataRepository?
     let foodImageAnalyzers: FoodImageAnalyzerSet
+    let nutritionRepository: any NutritionRepository
 
     @MainActor
     static func live(modelContainer: ModelContainer) -> AppContainer {
         AppContainer(runtime: .live,
             repository: SwiftDataRepository(modelContext: modelContainer.mainContext),
-            foodImageAnalyzers: makeLiveAnalyzers())
+            foodImageAnalyzers: makeLiveAnalyzers(),
+            nutritionRepository: makeNutritionRepository())
     }
 
     static let preview = AppContainer(
         runtime: .preview,
         repository: nil,
-        foodImageAnalyzers: .mock
+        foodImageAnalyzers: .mock,
+        nutritionRepository: CompositeNutritionRepository(remote: nil)
     )
 
     private static func makeLiveAnalyzers() -> FoodImageAnalyzerSet {
@@ -46,6 +49,15 @@ struct AppContainer {
 #else
         let analyzer = UnavailableFoodImageAnalyzer(error: .directAPIForbidden)
         return FoodImageAnalyzerSet(fast: analyzer, accurate: analyzer)
+#endif
+    }
+
+    private static func makeNutritionRepository() -> any NutritionRepository {
+#if DEBUG
+        let remote = try? MFDSNutritionRepository(configuration: MFDSConfiguration.debug())
+        return CompositeNutritionRepository(remote: remote)
+#else
+        return CompositeNutritionRepository(remote: nil)
 #endif
     }
 }

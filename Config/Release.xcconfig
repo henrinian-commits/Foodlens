@@ -1,5 +1,6 @@
 #include "Base.xcconfig"
 GEMINI_API_KEY_VALUE =
+MFDS_API_KEY_VALUE =
 
 SWIFT_COMPILATION_MODE = wholemodule
 VALIDATE_PRODUCT = YES

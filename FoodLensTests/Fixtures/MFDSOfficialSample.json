@@ -1,0 +1,40 @@
+{
+  "header": {
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE."
+  },
+  "body": {
+    "pageNo": 1,
+    "totalCount": 32,
+    "numOfRows": 1,
+    "items": [
+      {
+        "FOOD_CD": "D403-158000000-0001",
+        "FOOD_NM_KR": "비빔막국수",
+        "DB_GRP_CM": "D403",
+        "DB_GRP_NM": "음식",
+        "DB_CLASS_NM": "품목대표",
+        "FOOD_CAT1_NM": "면 및 만두류",
+        "FOOD_CAT2_NM": "면류",
+        "FOOD_CAT3_NM": null,
+        "FOOD_CAT4_NM": "",
+        "FOOD_REF_NM": "비빔막국수",
+        "SERVING_SIZE": "100mL",
+        "AMT_NUM1": "104.000",
+        "AMT_NUM3": "3.06",
+        "AMT_NUM4": "0.86",
+        "AMT_NUM6": "21.47",
+        "SUB_REF_NAME": "식품의약품안전처",
+        "SUB_REF_CM": "71",
+        "NUTRI_AMOUNT_SERVING": "",
+        "Z10500": "700.000mL",
+        "DISH_ONE_SERVING": null,
+        "ITEM_REPORT_NO": null,
+        "MAKER_NM": null,
+        "CRT_MTH_NM": "직접분석",
+        "RESEARCH_YMD": "2022-11-30",
+        "UPDATE_DATE": "2025-01-23"
+      }
+    ]
+  }
+}

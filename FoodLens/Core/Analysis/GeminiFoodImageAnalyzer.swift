@@ -105,28 +105,25 @@ struct GeminiFoodImageAnalyzer: FoodImageAnalyzer {
                 portion: portion
             )
             if resolved == nil { seedMisses += 1 } else { seedMatches += 1 }
-            let needsConfirmation = food.requiresConfirmation || resolved == nil || !food.questions.isEmpty
+            let review = reviewState(for: food)
             let candidate = FoodCandidate(
                 name: food.nameKo,
                 searchName: food.searchTermsKo.first ?? food.nameKo,
+                searchTerms: food.searchTermsKo,
                 category: food.foodClass,
                 preparation: food.cookingMethods.joined(separator: ", "),
                 majorIngredients: food.majorIngredients,
                 portion: portion,
                 nutrition: resolved?.nutrition ?? .zero,
                 nutritionSource: resolved?.source ?? .manual,
+                nutritionState: resolved == nil ? .idle : .automaticMatch,
                 position: food.position,
                 confidence: food.confidence,
-                requiresConfirmation: needsConfirmation
+                needsFoodReview: review.food,
+                needsPortionReview: review.portion
             )
             candidates.append(candidate)
 
-            if resolved == nil {
-                warnings.append(AnalysisWarning(
-                    candidateID: candidate.id,
-                    message: "\(candidate.name)의 영양정보를 확인해 주세요."
-                ))
-            }
             for question in food.questions {
                 warnings.append(AnalysisWarning(candidateID: candidate.id, message: question))
             }
@@ -160,6 +157,21 @@ struct GeminiFoodImageAnalyzer: FoodImageAnalyzer {
             )
         }
         return FoodAnalysisResult(candidates: candidates, warnings: warnings)
+    }
+
+    private func reviewState(for food: GeminiValidatedFood) -> (food: Bool, portion: Bool) {
+        let portionKeywords = ["양", "중량", "무게", "그램", "g", "ml", "개", "인분", "공기", "컵"]
+        let hasPortionQuestion = food.questions.contains { question in
+            let lowered = question.lowercased()
+            return portionKeywords.contains { lowered.contains($0) }
+        }
+        let hasFoodQuestion = !food.questions.isEmpty && !hasPortionQuestion
+        let lowConfidence = food.confidence < 0.45
+        let modelReviewAtLowConfidence = food.requiresConfirmation && food.confidence < 0.75
+        return (
+            food: lowConfidence || hasFoodQuestion || modelReviewAtLowConfidence,
+            portion: hasPortionQuestion
+        )
     }
 }
 

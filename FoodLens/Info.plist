@@ -4,5 +4,7 @@
 <dict>
 	<key>GEMINI_API_KEY</key>
 	<string>$(GEMINI_API_KEY_VALUE)</string>
+	<key>MFDS_API_KEY</key>
+	<string>$(MFDS_API_KEY_VALUE)</string>
 </dict>
 </plist>

@@ -78,6 +78,39 @@
 		100000000000000000000045 /* GeminiAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004B /* GeminiAPIClientTests.swift */; };
 		100000000000000000000046 /* GeminiValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004C /* GeminiValidationTests.swift */; };
 		100000000000000000000047 /* GeminiAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004D /* GeminiAnalyzerTests.swift */; };
+		100000000000000000000048 /* NutritionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004E /* NutritionModels.swift */; };
+		100000000000000000000049 /* NutritionNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000004F /* NutritionNormalizer.swift */; };
+		10000000000000000000004A /* NutritionMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000050 /* NutritionMatcher.swift */; };
+		10000000000000000000004B /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000051 /* NutritionCalculator.swift */; };
+		10000000000000000000004C /* MFDSConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000052 /* MFDSConfiguration.swift */; };
+		10000000000000000000004D /* MFDSResponseDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000053 /* MFDSResponseDTO.swift */; };
+		10000000000000000000004E /* MFDSRecordNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000054 /* MFDSRecordNormalizer.swift */; };
+		10000000000000000000004F /* NutritionRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000055 /* NutritionRepositories.swift */; };
+		100000000000000000000050 /* MFDSNutritionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000056 /* MFDSNutritionRepository.swift */; };
+		100000000000000000000051 /* NutritionSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000057 /* NutritionSelectionView.swift */; };
+		100000000000000000000052 /* NutritionTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000058 /* NutritionTestSupport.swift */; };
+		100000000000000000000053 /* MFDSDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000059 /* MFDSDTOTests.swift */; };
+		100000000000000000000054 /* NutritionMatchingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005A /* NutritionMatchingTests.swift */; };
+		100000000000000000000055 /* MFDSRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005B /* MFDSRepositoryTests.swift */; };
+		100000000000000000000056 /* NutritionIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005C /* NutritionIntegrationTests.swift */; };
+		100000000000000000000057 /* MFDSOfficialSample.json in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005D /* MFDSOfficialSample.json */; };
+		100000000000000000000058 /* MFDSManualContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005E /* MFDSManualContractTests.swift */; };
+		100000000000000000000059 /* AnalysisCoordinator+Nutrition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000005F /* AnalysisCoordinator+Nutrition.swift */; };
+		10000000000000000000005A /* NutritionResolutionLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000060 /* NutritionResolutionLogger.swift */; };
+		10000000000000000000005B /* NutritionVocabulary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000061 /* NutritionVocabulary.swift */; };
+		10000000000000000000005C /* NutritionSearchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000062 /* NutritionSearchIntent.swift */; };
+		10000000000000000000005D /* NutritionCandidateScorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000063 /* NutritionCandidateScorer.swift */; };
+		10000000000000000000005E /* NutritionPipelineMatrixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000064 /* NutritionPipelineMatrixTests.swift */; };
+		10000000000000000000005F /* NutritionV2Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000065 /* NutritionV2Models.swift */; };
+		100000000000000000000060 /* NutritionPipelineClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000066 /* NutritionPipelineClock.swift */; };
+		100000000000000000000061 /* LocalNutritionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000067 /* LocalNutritionCatalog.swift */; };
+		100000000000000000000062 /* NutritionPipelineV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000068 /* NutritionPipelineV2.swift */; };
+		100000000000000000000063 /* StubNutritionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000069 /* StubNutritionProvider.swift */; };
+		100000000000000000000064 /* NutritionPipelineV2Coordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006A /* NutritionPipelineV2Coordinator.swift */; };
+		100000000000000000000065 /* LocalNutritionCatalog.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006B /* LocalNutritionCatalog.v1.json */; };
+		100000000000000000000066 /* NutritionPipelineV2TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */; };
+		100000000000000000000067 /* NutritionPipelineV2GoldenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */; };
+		100000000000000000000068 /* NutritionPipelineV2ConcurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -168,6 +201,39 @@
 		20000000000000000000004B /* GeminiAPIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIClientTests.swift; sourceTree = "<group>"; };
 		20000000000000000000004C /* GeminiValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiValidationTests.swift; sourceTree = "<group>"; };
 		20000000000000000000004D /* GeminiAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAnalyzerTests.swift; sourceTree = "<group>"; };
+		20000000000000000000004E /* NutritionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionModels.swift; sourceTree = "<group>"; };
+		20000000000000000000004F /* NutritionNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionNormalizer.swift; sourceTree = "<group>"; };
+		200000000000000000000050 /* NutritionMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionMatcher.swift; sourceTree = "<group>"; };
+		200000000000000000000051 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCalculator.swift; sourceTree = "<group>"; };
+		200000000000000000000052 /* MFDSConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSConfiguration.swift; sourceTree = "<group>"; };
+		200000000000000000000053 /* MFDSResponseDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSResponseDTO.swift; sourceTree = "<group>"; };
+		200000000000000000000054 /* MFDSRecordNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSRecordNormalizer.swift; sourceTree = "<group>"; };
+		200000000000000000000055 /* NutritionRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionRepositories.swift; sourceTree = "<group>"; };
+		200000000000000000000056 /* MFDSNutritionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSNutritionRepository.swift; sourceTree = "<group>"; };
+		200000000000000000000057 /* NutritionSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionSelectionView.swift; sourceTree = "<group>"; };
+		200000000000000000000058 /* NutritionTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionTestSupport.swift; sourceTree = "<group>"; };
+		200000000000000000000059 /* MFDSDTOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSDTOTests.swift; sourceTree = "<group>"; };
+		20000000000000000000005A /* NutritionMatchingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionMatchingTests.swift; sourceTree = "<group>"; };
+		20000000000000000000005B /* MFDSRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSRepositoryTests.swift; sourceTree = "<group>"; };
+		20000000000000000000005C /* NutritionIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionIntegrationTests.swift; sourceTree = "<group>"; };
+		20000000000000000000005D /* MFDSOfficialSample.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = MFDSOfficialSample.json; sourceTree = "<group>"; };
+		20000000000000000000005E /* MFDSManualContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSManualContractTests.swift; sourceTree = "<group>"; };
+		20000000000000000000005F /* AnalysisCoordinator+Nutrition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalysisCoordinator+Nutrition.swift"; sourceTree = "<group>"; };
+		200000000000000000000060 /* NutritionResolutionLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionResolutionLogger.swift; sourceTree = "<group>"; };
+		200000000000000000000061 /* NutritionVocabulary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionVocabulary.swift; sourceTree = "<group>"; };
+		200000000000000000000062 /* NutritionSearchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionSearchIntent.swift; sourceTree = "<group>"; };
+		200000000000000000000063 /* NutritionCandidateScorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionCandidateScorer.swift; sourceTree = "<group>"; };
+		200000000000000000000064 /* NutritionPipelineMatrixTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineMatrixTests.swift; sourceTree = "<group>"; };
+		200000000000000000000065 /* NutritionV2Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionV2Models.swift; sourceTree = "<group>"; };
+		200000000000000000000066 /* NutritionPipelineClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineClock.swift; sourceTree = "<group>"; };
+		200000000000000000000067 /* LocalNutritionCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNutritionCatalog.swift; sourceTree = "<group>"; };
+		200000000000000000000068 /* NutritionPipelineV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2.swift; sourceTree = "<group>"; };
+		200000000000000000000069 /* StubNutritionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubNutritionProvider.swift; sourceTree = "<group>"; };
+		20000000000000000000006A /* NutritionPipelineV2Coordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2Coordinator.swift; sourceTree = "<group>"; };
+		20000000000000000000006B /* LocalNutritionCatalog.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = LocalNutritionCatalog.v1.json; sourceTree = "<group>"; };
+		20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2TestSupport.swift; sourceTree = "<group>"; };
+		20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2GoldenTests.swift; sourceTree = "<group>"; };
+		20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2ConcurrencyTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -229,6 +295,7 @@
 				40000000000000000000000F /* Persistence */,
 				400000000000000000000015 /* Imaging */,
 				400000000000000000000017 /* Analysis */,
+				400000000000000000000019 /* Nutrition */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -357,6 +424,9 @@
 		400000000000000000000012 /* FoodLensTests */ = {
 			isa = PBXGroup;
 			children = (
+				20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */,
+				20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */,
+				20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */,
 				200000000000000000000018 /* NutritionValuesTests.swift */,
 				200000000000000000000019 /* LocalDayKeyTests.swift */,
 				20000000000000000000001A /* SwiftDataRepositoryTests.swift */,
@@ -372,8 +442,24 @@
 				20000000000000000000004B /* GeminiAPIClientTests.swift */,
 				20000000000000000000004C /* GeminiValidationTests.swift */,
 				20000000000000000000004D /* GeminiAnalyzerTests.swift */,
+				200000000000000000000058 /* NutritionTestSupport.swift */,
+				200000000000000000000059 /* MFDSDTOTests.swift */,
+				20000000000000000000005A /* NutritionMatchingTests.swift */,
+				20000000000000000000005B /* MFDSRepositoryTests.swift */,
+				20000000000000000000005C /* NutritionIntegrationTests.swift */,
+				20000000000000000000005E /* MFDSManualContractTests.swift */,
+				200000000000000000000064 /* NutritionPipelineMatrixTests.swift */,
+				40000000000000000000001A /* Fixtures */,
 			);
 			path = FoodLensTests;
+			sourceTree = "<group>";
+		};
+		40000000000000000000001A /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000005D /* MFDSOfficialSample.json */,
+			);
+			path = Fixtures;
 			sourceTree = "<group>";
 		};
 		400000000000000000000013 /* Onboarding */ = {
@@ -446,13 +532,42 @@
 			isa = PBXGroup;
 			children = (
 				200000000000000000000038 /* AnalysisCoordinator.swift */,
+				20000000000000000000005F /* AnalysisCoordinator+Nutrition.swift */,
 				200000000000000000000039 /* CandidateEditorModel.swift */,
 				20000000000000000000003A /* CandidateEditorView.swift */,
 				20000000000000000000003B /* AnalysisFlowView.swift */,
 				20000000000000000000003C /* AnalysisResultView.swift */,
 				20000000000000000000003D /* AnalysisSaveView.swift */,
+				200000000000000000000057 /* NutritionSelectionView.swift */,
 			);
 			path = Analysis;
+			sourceTree = "<group>";
+		};
+		400000000000000000000019 /* Nutrition */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000065 /* NutritionV2Models.swift */,
+				200000000000000000000066 /* NutritionPipelineClock.swift */,
+				200000000000000000000067 /* LocalNutritionCatalog.swift */,
+				200000000000000000000068 /* NutritionPipelineV2.swift */,
+				200000000000000000000069 /* StubNutritionProvider.swift */,
+				20000000000000000000006A /* NutritionPipelineV2Coordinator.swift */,
+				20000000000000000000006B /* LocalNutritionCatalog.v1.json */,
+				20000000000000000000004E /* NutritionModels.swift */,
+				20000000000000000000004F /* NutritionNormalizer.swift */,
+				200000000000000000000050 /* NutritionMatcher.swift */,
+				200000000000000000000051 /* NutritionCalculator.swift */,
+				200000000000000000000052 /* MFDSConfiguration.swift */,
+				200000000000000000000053 /* MFDSResponseDTO.swift */,
+				200000000000000000000054 /* MFDSRecordNormalizer.swift */,
+				200000000000000000000055 /* NutritionRepositories.swift */,
+				200000000000000000000056 /* MFDSNutritionRepository.swift */,
+				200000000000000000000060 /* NutritionResolutionLogger.swift */,
+				200000000000000000000061 /* NutritionVocabulary.swift */,
+				200000000000000000000062 /* NutritionSearchIntent.swift */,
+				200000000000000000000063 /* NutritionCandidateScorer.swift */,
+			);
+			path = Nutrition;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -536,6 +651,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				100000000000000000000065 /* LocalNutritionCatalog.v1.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -543,6 +659,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				100000000000000000000057 /* MFDSOfficialSample.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -553,6 +670,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10000000000000000000005F /* NutritionV2Models.swift in Sources */,
+				100000000000000000000060 /* NutritionPipelineClock.swift in Sources */,
+				100000000000000000000061 /* LocalNutritionCatalog.swift in Sources */,
+				100000000000000000000062 /* NutritionPipelineV2.swift in Sources */,
+				100000000000000000000063 /* StubNutritionProvider.swift in Sources */,
+				100000000000000000000064 /* NutritionPipelineV2Coordinator.swift in Sources */,
 				100000000000000000000001 /* FoodLensApp.swift in Sources */,
 				100000000000000000000002 /* AppContainer.swift in Sources */,
 				100000000000000000000003 /* RootView.swift in Sources */,
@@ -609,6 +732,21 @@
 				100000000000000000000041 /* GeminiImagePayloadPreparer.swift in Sources */,
 				100000000000000000000042 /* GeminiAPIClient.swift in Sources */,
 				100000000000000000000043 /* GeminiFoodImageAnalyzer.swift in Sources */,
+				100000000000000000000048 /* NutritionModels.swift in Sources */,
+				100000000000000000000049 /* NutritionNormalizer.swift in Sources */,
+				10000000000000000000004A /* NutritionMatcher.swift in Sources */,
+				10000000000000000000004B /* NutritionCalculator.swift in Sources */,
+				10000000000000000000004C /* MFDSConfiguration.swift in Sources */,
+				10000000000000000000004D /* MFDSResponseDTO.swift in Sources */,
+				10000000000000000000004E /* MFDSRecordNormalizer.swift in Sources */,
+				10000000000000000000004F /* NutritionRepositories.swift in Sources */,
+				100000000000000000000050 /* MFDSNutritionRepository.swift in Sources */,
+				100000000000000000000051 /* NutritionSelectionView.swift in Sources */,
+				100000000000000000000059 /* AnalysisCoordinator+Nutrition.swift in Sources */,
+				10000000000000000000005A /* NutritionResolutionLogger.swift in Sources */,
+				10000000000000000000005B /* NutritionVocabulary.swift in Sources */,
+				10000000000000000000005C /* NutritionSearchIntent.swift in Sources */,
+				10000000000000000000005D /* NutritionCandidateScorer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -616,6 +754,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				100000000000000000000066 /* NutritionPipelineV2TestSupport.swift in Sources */,
+				100000000000000000000067 /* NutritionPipelineV2GoldenTests.swift in Sources */,
+				100000000000000000000068 /* NutritionPipelineV2ConcurrencyTests.swift in Sources */,
 				100000000000000000000013 /* NutritionValuesTests.swift in Sources */,
 				100000000000000000000014 /* LocalDayKeyTests.swift in Sources */,
 				100000000000000000000015 /* SwiftDataRepositoryTests.swift in Sources */,
@@ -631,6 +772,13 @@
 				100000000000000000000045 /* GeminiAPIClientTests.swift in Sources */,
 				100000000000000000000046 /* GeminiValidationTests.swift in Sources */,
 				100000000000000000000047 /* GeminiAnalyzerTests.swift in Sources */,
+				100000000000000000000052 /* NutritionTestSupport.swift in Sources */,
+				100000000000000000000053 /* MFDSDTOTests.swift in Sources */,
+				100000000000000000000054 /* NutritionMatchingTests.swift in Sources */,
+				100000000000000000000055 /* MFDSRepositoryTests.swift in Sources */,
+				100000000000000000000056 /* NutritionIntegrationTests.swift in Sources */,
+				100000000000000000000058 /* MFDSManualContractTests.swift in Sources */,
+				10000000000000000000005E /* NutritionPipelineMatrixTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

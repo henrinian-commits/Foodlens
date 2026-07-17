@@ -43,11 +43,16 @@ final class CandidateEditorModel {
         var edited = original
         edited.name = cleanedName
         edited.searchName = cleanedName
+        edited.searchTerms = [cleanedName]
         edited.portion = PortionEstimate(estimatedAmount: amount, minimumAmount: minimum,
             maximumAmount: maximum, unit: unit, count: count, servingDescription: original.portion.servingDescription)
         edited.nutrition = NutritionFacts(energyKcal: energy, carbohydrateGrams: carbohydrate,
             proteinGrams: protein, fatGrams: fat)
         edited.nutritionSource = .manual
+        edited.nutritionState = .manual
+        edited.nutritionMatches = []
+        edited.nutritionMetadata = nil
+        edited.nutritionErrorMessage = nil
         edited.isUserEdited = true
         edited.requiresConfirmation = false
         errorMessage = nil

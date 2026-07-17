@@ -1,5 +1,6 @@
 #include "Base.xcconfig"
 GEMINI_API_KEY_VALUE =
+MFDS_API_KEY_VALUE =
 #include? "Secrets.xcconfig"
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG $(inherited)

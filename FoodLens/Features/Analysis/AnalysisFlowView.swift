@@ -7,9 +7,15 @@ struct AnalysisFlowView: View {
     let onFinish: () -> Void
 
     init(image: PreparedImage, analyzers: FoodImageAnalyzerSet = .mock,
+         nutritionRepository: any NutritionRepository = CompositeNutritionRepository(remote: nil),
          repository: SwiftDataRepository?, existingMeals: [MealEntry],
          onChooseAnotherPhoto: @escaping () -> Void, onFinish: @escaping () -> Void) {
-        _coordinator = State(initialValue: AnalysisCoordinator(image: image, analyzers: analyzers, repository: repository))
+        _coordinator = State(initialValue: AnalysisCoordinator(
+            image: image,
+            analyzers: analyzers,
+            repository: repository,
+            nutritionRepository: nutritionRepository
+        ))
         self.existingMeals = existingMeals
         self.onChooseAnotherPhoto = onChooseAnotherPhoto
         self.onFinish = onFinish

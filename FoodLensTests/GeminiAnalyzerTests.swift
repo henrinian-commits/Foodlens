@@ -25,7 +25,7 @@ final class GeminiAnalyzerTests: XCTestCase {
         XCTAssertFalse(candidate.requiresConfirmation)
     }
 
-    func testUnmatchedFoodRequiresManualNutritionConfirmation() async throws {
+    func testUnmatchedFoodKeepsRecognitionAndAwaitsNutritionLookup() async throws {
         let food = GeminiTestFixture.food(name: "알 수 없는 음식", searchTerms: ["미확인 음식"])
         let (analyzer, _, logger) = try makeAnalyzerWithLogger(
             payload: GeminiTestFixture.payload(foods: [food])
@@ -35,7 +35,8 @@ final class GeminiAnalyzerTests: XCTestCase {
 
         XCTAssertEqual(candidate.nutrition, .zero)
         XCTAssertEqual(candidate.nutritionSource, .manual)
-        XCTAssertTrue(candidate.requiresConfirmation)
+        XCTAssertFalse(candidate.requiresConfirmation)
+        XCTAssertEqual(candidate.nutritionState, .unresolved)
         XCTAssertTrue(result.isPartial)
         let event = await logger.snapshot().last
         XCTAssertEqual(event?.failureStage, .nutritionResolution)
@@ -48,16 +49,20 @@ final class GeminiAnalyzerTests: XCTestCase {
         let (analyzer, _) = try makeAnalyzer(payload: GeminiTestFixture.payload(foods: [food]))
         let result = try await analyzer.analyze(GeminiTestFixture.preparedImage())
 
-        XCTAssertTrue(try XCTUnwrap(result.candidates.first).requiresConfirmation)
+        let candidate = try XCTUnwrap(result.candidates.first)
+        XCTAssertFalse(candidate.needsFoodReview)
+        XCTAssertTrue(candidate.needsPortionReview)
         XCTAssertTrue(result.warnings.contains { $0.message.contains("1공기") })
     }
 
-    func testExplicitConfirmationFlagMarksMatchedCandidateForConfirmation() async throws {
+    func testHighConfidenceConfirmationFlagDoesNotCreateFalseFoodWarning() async throws {
         let food = GeminiTestFixture.food(requiresConfirmation: true)
         let (analyzer, _) = try makeAnalyzer(payload: GeminiTestFixture.payload(foods: [food]))
         let result = try await analyzer.analyze(GeminiTestFixture.preparedImage())
 
-        XCTAssertTrue(try XCTUnwrap(result.candidates.first).requiresConfirmation)
+        let candidate = try XCTUnwrap(result.candidates.first)
+        XCTAssertFalse(candidate.needsFoodReview)
+        XCTAssertFalse(candidate.needsPortionReview)
     }
 
     func testUnanalyzablePayloadMapsToDomainResult() async throws {
@@ -89,10 +94,11 @@ final class GeminiAnalyzerTests: XCTestCase {
         XCTAssertEqual(result.candidates.map(\.name), ["흰밥", "김치"])
         XCTAssertTrue(result.isPartial)
         XCTAssertTrue(result.warnings.contains { $0.message.contains("제외") })
-        let event = await logger.snapshot().last
-        XCTAssertEqual(event?.acceptedCandidateCount, 2)
-        XCTAssertEqual(event?.rejectedCandidateCount, 1)
-        XCTAssertEqual(event?.semanticViolation, .invalidUnit)
+        let events = await logger.snapshot()
+        let semanticEvent = events.last { $0.failureStage == .semanticValidation }
+        XCTAssertEqual(semanticEvent?.acceptedCandidateCount, 2)
+        XCTAssertEqual(semanticEvent?.rejectedCandidateCount, 1)
+        XCTAssertEqual(semanticEvent?.semanticViolation, .invalidUnit)
     }
 
     func testFoodCountMismatchAndDuplicateIndexesDoNotFailAnalysis() async throws {

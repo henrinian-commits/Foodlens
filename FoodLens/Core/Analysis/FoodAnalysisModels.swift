@@ -61,7 +61,9 @@ struct FoodAnalysisResult: Equatable, Sendable {
     }
 
     var isPartial: Bool {
-        isAnalyzable && (!warnings.isEmpty || candidates.contains(where: \.requiresConfirmation))
+        isAnalyzable && (!warnings.isEmpty || candidates.contains {
+            $0.needsFoodReview || $0.needsPortionReview || $0.needsNutritionReview
+        })
     }
 }
 
@@ -72,41 +74,109 @@ struct FoodPosition: Equatable, Sendable {
     let height: Double
 }
 
+enum FoodReviewState: String, Equatable, Sendable {
+    case accepted
+    case needsReview
+    case invalid
+}
+
+enum PortionReviewState: String, Equatable, Sendable {
+    case accepted
+    case needsReview
+    case invalid
+}
+
 struct FoodCandidate: Identifiable, Equatable, Sendable {
     let id: UUID
+    let originalName: String
     var name: String
     var searchName: String
+    var searchTerms: [String]
     var category: String
     var preparation: String
     var majorIngredients: [String]
     var portion: PortionEstimate
     var nutrition: NutritionFacts
     var nutritionSource: NutritionSource
+    var nutritionState: NutritionResolutionState
+    var nutritionMatches: [NutritionMatchCandidate]
+    var nutritionMetadata: NutritionSourceMetadata?
+    var nutritionErrorMessage: String?
     var position: FoodPosition?
     var confidence: Double
     var isUserEdited: Bool
-    var requiresConfirmation: Bool
+    var foodReviewState: FoodReviewState
+    var portionReviewState: PortionReviewState
+
+    var needsFoodReview: Bool {
+        get { foodReviewState != .accepted }
+        set { foodReviewState = newValue ? .needsReview : .accepted }
+    }
+
+    var needsPortionReview: Bool {
+        get { portionReviewState != .accepted }
+        set { portionReviewState = newValue ? .needsReview : .accepted }
+    }
+
+    var needsNutritionReview: Bool {
+        !nutritionState.isResolved
+    }
+
+    var selectedNutritionCandidateID: String? {
+        nutritionMetadata?.referenceID
+    }
+
+    var requiresConfirmation: Bool {
+        get { needsFoodReview || needsPortionReview }
+        set {
+            needsFoodReview = newValue
+            if !newValue { needsPortionReview = false }
+        }
+    }
 
     init(
-        id: UUID = UUID(), name: String, searchName: String = "", category: String = "",
+        id: UUID = UUID(), name: String, originalName: String? = nil,
+        searchName: String = "", searchTerms: [String] = [], category: String = "",
         preparation: String = "", majorIngredients: [String] = [], portion: PortionEstimate,
         nutrition: NutritionFacts, nutritionSource: NutritionSource = .manual,
+        nutritionState: NutritionResolutionState? = nil,
+        nutritionMatches: [NutritionMatchCandidate] = [],
+        nutritionMetadata: NutritionSourceMetadata? = nil,
+        nutritionErrorMessage: String? = nil,
         position: FoodPosition? = nil, confidence: Double = 0.5,
-        isUserEdited: Bool = false, requiresConfirmation: Bool = false
+        isUserEdited: Bool = false,
+        needsFoodReview: Bool? = nil,
+        needsPortionReview: Bool = false,
+        requiresConfirmation: Bool = false
     ) {
         self.id = id
+        self.originalName = originalName ?? name
         self.name = name
         self.searchName = searchName.isEmpty ? name : searchName
+        self.searchTerms = searchTerms.isEmpty ? [self.searchName] : searchTerms
         self.category = category
         self.preparation = preparation
         self.majorIngredients = majorIngredients
         self.portion = portion
         self.nutrition = nutrition
         self.nutritionSource = nutritionSource
+        if let nutritionState {
+            self.nutritionState = nutritionState
+        } else if nutritionSource == .seed || nutritionSource == .mfds {
+            self.nutritionState = .automaticMatch
+        } else if nutrition != .zero {
+            self.nutritionState = .manual
+        } else {
+            self.nutritionState = .idle
+        }
+        self.nutritionMatches = nutritionMatches
+        self.nutritionMetadata = nutritionMetadata
+        self.nutritionErrorMessage = nutritionErrorMessage
         self.position = position
         self.confidence = min(max(confidence.isFinite ? confidence : 0, 0), 1)
         self.isUserEdited = isUserEdited
-        self.requiresConfirmation = requiresConfirmation
+        foodReviewState = (needsFoodReview ?? requiresConfirmation) ? .needsReview : .accepted
+        portionReviewState = needsPortionReview ? .needsReview : .accepted
     }
 
     var validationMessage: String? {
@@ -117,8 +187,25 @@ struct FoodCandidate: Identifiable, Equatable, Sendable {
         guard values.allSatisfy({ $0.isFinite && $0 >= 0 }), portion.count > 0 else { return "0 이상의 유효한 숫자를 입력해 주세요." }
         guard portion.minimumAmount <= portion.estimatedAmount,
               portion.estimatedAmount <= portion.maximumAmount else { return "최소값, 예상값, 최대값 순서를 확인해 주세요." }
-        guard !requiresConfirmation else { return "확인이 필요한 추정값을 수정하거나 삭제해 주세요." }
+        guard !needsFoodReview else { return "음식 이름을 확인해 주세요." }
+        guard !needsPortionReview else { return "예상 중량을 확인해 주세요." }
+        guard !needsNutritionReview else { return nutritionStatusMessage }
         return nil
+    }
+
+    var nutritionStatusMessage: String {
+        switch nutritionState {
+        case .idle: "영양정보를 검색해 주세요."
+        case .searching: "영양정보를 검색하고 있어요."
+        case .automaticMatch: "영양정보가 자동으로 연결됐어요."
+        case .selectedMatch: "선택한 영양정보가 연결됐어요."
+        case .needsSelection: "영양정보를 선택해 주세요."
+        case .notFound: "영양정보를 찾지 못했어요."
+        case .unitMismatch: "중량 단위를 확인해 주세요."
+        case .configurationError: nutritionErrorMessage ?? "식약처 검색 설정을 확인해 주세요."
+        case .networkError: nutritionErrorMessage ?? "영양정보 서버에 연결하지 못했어요."
+        case .manual: "직접 입력한 영양정보예요."
+        }
     }
 
     var confidenceLabel: String {
