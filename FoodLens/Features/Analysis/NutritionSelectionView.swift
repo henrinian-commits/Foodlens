@@ -72,7 +72,14 @@ struct NutritionSelectionView: View {
         case .searching:
             Section { HStack { ProgressView(); Text("식약처 영양정보 검색 중") } }
         case .needsSelection:
-            Section("영양정보를 선택해 주세요") { matchRows }
+            Section("영양정보를 선택해 주세요") {
+                if !missingModifiers.isEmpty {
+                    Text("누락된 수식어: \(missingModifiers.joined(separator: ", "))")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+                matchRows
+            }
         case .automaticMatch, .selectedMatch:
             Section("현재 영양정보") {
                 if let match = candidate?.nutritionMatches.first { matchRow(match, selectable: false) }
@@ -87,7 +94,7 @@ struct NutritionSelectionView: View {
             Section {
                 Label("검색어를 바꾸거나 직접 입력해 주세요.", systemImage: "magnifyingglass")
             } header: { Text("영양정보를 찾지 못했어요") }
-        case .configurationError, .networkError:
+        case .configurationError, .networkError, .timeout, .resourceUnavailable, .cancelled:
             Section {
                 Text(candidate?.nutritionErrorMessage ?? "영양정보 서버에 연결하지 못했어요.")
                 Button("다시 검색") {
@@ -147,6 +154,10 @@ struct NutritionSelectionView: View {
 
     private var candidate: FoodCandidate? {
         coordinator.candidates.first { $0.id == candidateID }
+    }
+
+    private var missingModifiers: [String] {
+        coordinator.nutritionMissingModifiers(candidateID: candidateID)
     }
 
     private var canSearchCoreFood: Bool {

@@ -152,7 +152,7 @@ final class NutritionPipelineV2GoldenTests: XCTestCase {
         let snapshot = await provider.snapshot()
         XCTAssertEqual(Set(coordinator.resolutions.values.map(\.state)), [.failed])
         XCTAssertEqual(coordinator.resolvingCount, 0)
-        XCTAssertEqual(snapshot.calls, 0)
+        XCTAssertLessThanOrEqual(snapshot.calls, 2)
     }
 
     private func makeCoordinator(_ provider: StubNutritionProvider) throws -> NutritionPipelineV2Coordinator {

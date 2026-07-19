@@ -111,6 +111,29 @@
 		100000000000000000000066 /* NutritionPipelineV2TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */; };
 		100000000000000000000067 /* NutritionPipelineV2GoldenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */; };
 		100000000000000000000068 /* NutritionPipelineV2ConcurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */; };
+		100000000000000000000069 /* NutritionInFlightRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000006F /* NutritionInFlightRegistry.swift */; };
+		10000000000000000000006A /* NutritionRemoteBatchRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000070 /* NutritionRemoteBatchRunner.swift */; };
+		10000000000000000000006B /* NutritionPipelineV2+Resolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000071 /* NutritionPipelineV2+Resolution.swift */; };
+		10000000000000000000006C /* MFDSRemoteNutritionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000072 /* MFDSRemoteNutritionProvider.swift */; };
+		10000000000000000000006D /* NutritionV2PersistenceAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000073 /* NutritionV2PersistenceAdapter.swift */; };
+		10000000000000000000006E /* NutritionPipelineV2RunIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000074 /* NutritionPipelineV2RunIdentityTests.swift */; };
+		10000000000000000000006F /* NutritionPipelineV2DeadlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000075 /* NutritionPipelineV2DeadlineTests.swift */; };
+		100000000000000000000070 /* NutritionPipelineV2CatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000076 /* NutritionPipelineV2CatalogTests.swift */; };
+		100000000000000000000071 /* NutritionPipelineV2PersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000077 /* NutritionPipelineV2PersistenceTests.swift */; };
+		100000000000000000000072 /* StubNutritionProviderRaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000078 /* StubNutritionProviderRaceTests.swift */; };
+		100000000000000000000073 /* MFDSRemoteNutritionProviderV2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000079 /* MFDSRemoteNutritionProviderV2Tests.swift */; };
+		100000000000000000000074 /* NutritionOrphanTaskTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007A /* NutritionOrphanTaskTracker.swift */; };
+		100000000000000000000075 /* NutritionPipelineV2Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007B /* NutritionPipelineV2Diagnostics.swift */; };
+		100000000000000000000076 /* NutritionPipelineV2RegistryCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007C /* NutritionPipelineV2RegistryCleanupTests.swift */; };
+		100000000000000000000077 /* NutritionPipelineV2CoordinatorFinalityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007D /* NutritionPipelineV2CoordinatorFinalityTests.swift */; };
+		100000000000000000000078 /* NutritionV2OverridePersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007E /* NutritionV2OverridePersistenceTests.swift */; };
+		100000000000000000000079 /* AnalysisNutritionV2Adapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000007F /* AnalysisNutritionV2Adapter.swift */; };
+		10000000000000000000007A /* AnalysisNutritionV2Adapter+Mutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000080 /* AnalysisNutritionV2Adapter+Mutations.swift */; };
+		10000000000000000000007B /* AnalysisCoordinatorV2ProductionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000081 /* AnalysisCoordinatorV2ProductionTests.swift */; };
+		10000000000000000000007C /* AnalysisCoordinatorV2PersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000082 /* AnalysisCoordinatorV2PersistenceTests.swift */; };
+		10000000000000000000007D /* AnalysisCoordinatorV2LifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000083 /* AnalysisCoordinatorV2LifecycleTests.swift */; };
+		10000000000000000000007E /* AnalysisNutritionV2Logging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000084 /* AnalysisNutritionV2Logging.swift */; };
+		10000000000000000000007F /* AnalysisCoordinatorV2CandidateOwnershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000085 /* AnalysisCoordinatorV2CandidateOwnershipTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -234,6 +257,29 @@
 		20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2TestSupport.swift; sourceTree = "<group>"; };
 		20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2GoldenTests.swift; sourceTree = "<group>"; };
 		20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2ConcurrencyTests.swift; sourceTree = "<group>"; };
+		20000000000000000000006F /* NutritionInFlightRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionInFlightRegistry.swift; sourceTree = "<group>"; };
+		200000000000000000000070 /* NutritionRemoteBatchRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionRemoteBatchRunner.swift; sourceTree = "<group>"; };
+		200000000000000000000071 /* NutritionPipelineV2+Resolution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NutritionPipelineV2+Resolution.swift"; sourceTree = "<group>"; };
+		200000000000000000000072 /* MFDSRemoteNutritionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSRemoteNutritionProvider.swift; sourceTree = "<group>"; };
+		200000000000000000000073 /* NutritionV2PersistenceAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionV2PersistenceAdapter.swift; sourceTree = "<group>"; };
+		200000000000000000000074 /* NutritionPipelineV2RunIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2RunIdentityTests.swift; sourceTree = "<group>"; };
+		200000000000000000000075 /* NutritionPipelineV2DeadlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2DeadlineTests.swift; sourceTree = "<group>"; };
+		200000000000000000000076 /* NutritionPipelineV2CatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2CatalogTests.swift; sourceTree = "<group>"; };
+		200000000000000000000077 /* NutritionPipelineV2PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2PersistenceTests.swift; sourceTree = "<group>"; };
+		200000000000000000000078 /* StubNutritionProviderRaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubNutritionProviderRaceTests.swift; sourceTree = "<group>"; };
+		200000000000000000000079 /* MFDSRemoteNutritionProviderV2Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFDSRemoteNutritionProviderV2Tests.swift; sourceTree = "<group>"; };
+		20000000000000000000007A /* NutritionOrphanTaskTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionOrphanTaskTracker.swift; sourceTree = "<group>"; };
+		20000000000000000000007B /* NutritionPipelineV2Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2Diagnostics.swift; sourceTree = "<group>"; };
+		20000000000000000000007C /* NutritionPipelineV2RegistryCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2RegistryCleanupTests.swift; sourceTree = "<group>"; };
+		20000000000000000000007D /* NutritionPipelineV2CoordinatorFinalityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPipelineV2CoordinatorFinalityTests.swift; sourceTree = "<group>"; };
+		20000000000000000000007E /* NutritionV2OverridePersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionV2OverridePersistenceTests.swift; sourceTree = "<group>"; };
+		20000000000000000000007F /* AnalysisNutritionV2Adapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisNutritionV2Adapter.swift; sourceTree = "<group>"; };
+		200000000000000000000080 /* AnalysisNutritionV2Adapter+Mutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalysisNutritionV2Adapter+Mutations.swift"; sourceTree = "<group>"; };
+		200000000000000000000081 /* AnalysisCoordinatorV2ProductionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCoordinatorV2ProductionTests.swift; sourceTree = "<group>"; };
+		200000000000000000000082 /* AnalysisCoordinatorV2PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCoordinatorV2PersistenceTests.swift; sourceTree = "<group>"; };
+		200000000000000000000083 /* AnalysisCoordinatorV2LifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCoordinatorV2LifecycleTests.swift; sourceTree = "<group>"; };
+		200000000000000000000084 /* AnalysisNutritionV2Logging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisNutritionV2Logging.swift; sourceTree = "<group>"; };
+		200000000000000000000085 /* AnalysisCoordinatorV2CandidateOwnershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisCoordinatorV2CandidateOwnershipTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -427,6 +473,19 @@
 				20000000000000000000006C /* NutritionPipelineV2TestSupport.swift */,
 				20000000000000000000006D /* NutritionPipelineV2GoldenTests.swift */,
 				20000000000000000000006E /* NutritionPipelineV2ConcurrencyTests.swift */,
+				200000000000000000000074 /* NutritionPipelineV2RunIdentityTests.swift */,
+				200000000000000000000075 /* NutritionPipelineV2DeadlineTests.swift */,
+				200000000000000000000076 /* NutritionPipelineV2CatalogTests.swift */,
+				200000000000000000000077 /* NutritionPipelineV2PersistenceTests.swift */,
+				200000000000000000000078 /* StubNutritionProviderRaceTests.swift */,
+				200000000000000000000079 /* MFDSRemoteNutritionProviderV2Tests.swift */,
+				20000000000000000000007C /* NutritionPipelineV2RegistryCleanupTests.swift */,
+				20000000000000000000007D /* NutritionPipelineV2CoordinatorFinalityTests.swift */,
+				20000000000000000000007E /* NutritionV2OverridePersistenceTests.swift */,
+				200000000000000000000081 /* AnalysisCoordinatorV2ProductionTests.swift */,
+				200000000000000000000082 /* AnalysisCoordinatorV2PersistenceTests.swift */,
+				200000000000000000000083 /* AnalysisCoordinatorV2LifecycleTests.swift */,
+				200000000000000000000085 /* AnalysisCoordinatorV2CandidateOwnershipTests.swift */,
 				200000000000000000000018 /* NutritionValuesTests.swift */,
 				200000000000000000000019 /* LocalDayKeyTests.swift */,
 				20000000000000000000001A /* SwiftDataRepositoryTests.swift */,
@@ -533,6 +592,9 @@
 			children = (
 				200000000000000000000038 /* AnalysisCoordinator.swift */,
 				20000000000000000000005F /* AnalysisCoordinator+Nutrition.swift */,
+				20000000000000000000007F /* AnalysisNutritionV2Adapter.swift */,
+				200000000000000000000080 /* AnalysisNutritionV2Adapter+Mutations.swift */,
+				200000000000000000000084 /* AnalysisNutritionV2Logging.swift */,
 				200000000000000000000039 /* CandidateEditorModel.swift */,
 				20000000000000000000003A /* CandidateEditorView.swift */,
 				20000000000000000000003B /* AnalysisFlowView.swift */,
@@ -553,6 +615,13 @@
 				200000000000000000000069 /* StubNutritionProvider.swift */,
 				20000000000000000000006A /* NutritionPipelineV2Coordinator.swift */,
 				20000000000000000000006B /* LocalNutritionCatalog.v1.json */,
+				20000000000000000000006F /* NutritionInFlightRegistry.swift */,
+				200000000000000000000070 /* NutritionRemoteBatchRunner.swift */,
+				200000000000000000000071 /* NutritionPipelineV2+Resolution.swift */,
+				200000000000000000000072 /* MFDSRemoteNutritionProvider.swift */,
+				200000000000000000000073 /* NutritionV2PersistenceAdapter.swift */,
+				20000000000000000000007A /* NutritionOrphanTaskTracker.swift */,
+				20000000000000000000007B /* NutritionPipelineV2Diagnostics.swift */,
 				20000000000000000000004E /* NutritionModels.swift */,
 				20000000000000000000004F /* NutritionNormalizer.swift */,
 				200000000000000000000050 /* NutritionMatcher.swift */,
@@ -743,10 +812,20 @@
 				100000000000000000000050 /* MFDSNutritionRepository.swift in Sources */,
 				100000000000000000000051 /* NutritionSelectionView.swift in Sources */,
 				100000000000000000000059 /* AnalysisCoordinator+Nutrition.swift in Sources */,
+				100000000000000000000079 /* AnalysisNutritionV2Adapter.swift in Sources */,
+				10000000000000000000007A /* AnalysisNutritionV2Adapter+Mutations.swift in Sources */,
+				10000000000000000000007E /* AnalysisNutritionV2Logging.swift in Sources */,
 				10000000000000000000005A /* NutritionResolutionLogger.swift in Sources */,
 				10000000000000000000005B /* NutritionVocabulary.swift in Sources */,
 				10000000000000000000005C /* NutritionSearchIntent.swift in Sources */,
 				10000000000000000000005D /* NutritionCandidateScorer.swift in Sources */,
+				100000000000000000000069 /* NutritionInFlightRegistry.swift in Sources */,
+				10000000000000000000006A /* NutritionRemoteBatchRunner.swift in Sources */,
+				10000000000000000000006B /* NutritionPipelineV2+Resolution.swift in Sources */,
+				10000000000000000000006C /* MFDSRemoteNutritionProvider.swift in Sources */,
+				10000000000000000000006D /* NutritionV2PersistenceAdapter.swift in Sources */,
+				100000000000000000000074 /* NutritionOrphanTaskTracker.swift in Sources */,
+				100000000000000000000075 /* NutritionPipelineV2Diagnostics.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -757,6 +836,19 @@
 				100000000000000000000066 /* NutritionPipelineV2TestSupport.swift in Sources */,
 				100000000000000000000067 /* NutritionPipelineV2GoldenTests.swift in Sources */,
 				100000000000000000000068 /* NutritionPipelineV2ConcurrencyTests.swift in Sources */,
+				10000000000000000000006E /* NutritionPipelineV2RunIdentityTests.swift in Sources */,
+				10000000000000000000006F /* NutritionPipelineV2DeadlineTests.swift in Sources */,
+				100000000000000000000070 /* NutritionPipelineV2CatalogTests.swift in Sources */,
+				100000000000000000000071 /* NutritionPipelineV2PersistenceTests.swift in Sources */,
+				100000000000000000000072 /* StubNutritionProviderRaceTests.swift in Sources */,
+				100000000000000000000073 /* MFDSRemoteNutritionProviderV2Tests.swift in Sources */,
+				100000000000000000000076 /* NutritionPipelineV2RegistryCleanupTests.swift in Sources */,
+				100000000000000000000077 /* NutritionPipelineV2CoordinatorFinalityTests.swift in Sources */,
+				100000000000000000000078 /* NutritionV2OverridePersistenceTests.swift in Sources */,
+				10000000000000000000007B /* AnalysisCoordinatorV2ProductionTests.swift in Sources */,
+				10000000000000000000007C /* AnalysisCoordinatorV2PersistenceTests.swift in Sources */,
+				10000000000000000000007D /* AnalysisCoordinatorV2LifecycleTests.swift in Sources */,
+				10000000000000000000007F /* AnalysisCoordinatorV2CandidateOwnershipTests.swift in Sources */,
 				100000000000000000000013 /* NutritionValuesTests.swift in Sources */,
 				100000000000000000000014 /* LocalDayKeyTests.swift in Sources */,
 				100000000000000000000015 /* SwiftDataRepositoryTests.swift in Sources */,

@@ -167,14 +167,16 @@ final class NutritionPipelineMatrixTests: XCTestCase {
             image: preparedImage,
             analyzer: MatrixAnalyzer(candidate: candidate),
             repository: nil,
-            nutritionRepository: repository
+            nutritionPipeline: .production(
+                remoteProvider: MFDSRemoteNutritionProvider(repository: repository)
+            )
         )
         coordinator.start()
         await waitUntil { coordinator.candidates.first?.nutritionState == .searching }
 
-        coordinator.cancelNutritionTasks()
+        await coordinator.cancelNutritionResolution()
 
-        XCTAssertEqual(coordinator.candidates.first?.nutritionState, .idle)
+        XCTAssertEqual(coordinator.candidates.first?.nutritionState, .cancelled)
         XCTAssertEqual(coordinator.candidates.first?.foodReviewState, .accepted)
         XCTAssertEqual(coordinator.candidates.first?.portionReviewState, .accepted)
         XCTAssertTrue(coordinator.candidates.first?.needsNutritionReview == true)

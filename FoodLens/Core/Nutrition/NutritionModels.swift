@@ -10,6 +10,9 @@ enum NutritionResolutionState: String, Equatable, Sendable {
     case unitMismatch
     case configurationError
     case networkError
+    case timeout
+    case resourceUnavailable
+    case cancelled
     case manual
 
     var isResolved: Bool {

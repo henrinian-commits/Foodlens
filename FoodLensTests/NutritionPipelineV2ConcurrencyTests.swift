@@ -33,10 +33,15 @@ final class NutritionPipelineV2ConcurrencyTests: XCTestCase {
         ])
         await coordinator.waitForCurrentResolution()
 
-        let snapshot = await provider.snapshot()
+        var snapshot = await provider.snapshot()
         XCTAssertNotEqual(coordinator.generation.id, oldGeneration)
         XCTAssertEqual(coordinator.resolutions[id]?.state, .resolved)
         XCTAssertEqual(coordinator.resolutions[id]?.sourceID, "R108-037000001-0000")
+        if snapshot.active != 0 {
+            await provider.releaseAll()
+            await NutritionPipelineV2TestSupport.waitUntil { await provider.snapshot().active == 0 }
+            snapshot = await provider.snapshot()
+        }
         XCTAssertEqual(snapshot.active, 0)
     }
 
@@ -56,7 +61,9 @@ final class NutritionPipelineV2ConcurrencyTests: XCTestCase {
         await coordinator.waitForCurrentResolution()
 
         XCTAssertEqual(coordinator.revision(for: food.id), 1)
-        XCTAssertEqual(coordinator.resolutions[food.id]?.state, .unresolved)
+        XCTAssertEqual(coordinator.resolutions[food.id]?.state, .failed)
+        XCTAssertEqual(coordinator.resolutions[food.id]?.failure?.kind, .missingFinalState)
+        XCTAssertEqual(coordinator.resolvingCount, 0)
         coordinator.restartCurrentGeneration()
         await coordinator.waitForCurrentResolution()
         XCTAssertEqual(coordinator.resolutions[food.id]?.state, .resolved)

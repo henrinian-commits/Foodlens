@@ -271,7 +271,20 @@ final class FoodAnalysisTests: XCTestCase {
 
     private func readyCoordinator(repository: SwiftDataRepository? = nil) async -> AnalysisCoordinator {
         let coordinator = AnalysisCoordinator(image: preparedImage(), analyzer: MockFoodImageAnalyzer(delayNanoseconds: 0), repository: repository)
-        coordinator.start(); await waitUntil { coordinator.state == .ready }; return coordinator
+        coordinator.start()
+        await waitUntil { coordinator.state == .ready }
+        await coordinator.waitForNutritionResolution()
+        for candidate in coordinator.candidates where !candidate.nutritionState.isResolved {
+            var manual = candidate
+            manual.nutrition = NutritionFacts(
+                energyKcal: 100,
+                carbohydrateGrams: 10,
+                proteinGrams: 5,
+                fatGrams: 2
+            )
+            coordinator.applyManualCandidate(manual)
+        }
+        return coordinator
     }
 
     private func waitUntil(_ condition: @escaping () -> Bool) async {

@@ -39,49 +39,49 @@ final class AnalysisCoordinator {
 
     private let analyzers: FoodImageAnalyzerSet
     private let repository: SwiftDataRepository?
-    let nutritionRepository: any NutritionRepository
-    let nutritionCalculator = NutritionCalculator()
-    let nutritionResolutionLogger: any NutritionResolutionLogging
+    let nutritionV2: AnalysisNutritionV2Adapter
     private var analysisTask: Task<Void, Never>?
-    var nutritionTasks: [UUID: Task<Void, Never>] = [:]
-    var nutritionSearchIDs: [UUID: UUID] = [:]
     private var currentAnalysisID: UUID?
 
     init(
         image: PreparedImage,
         analyzers: FoodImageAnalyzerSet = .mock,
         repository: SwiftDataRepository?,
-        nutritionRepository: any NutritionRepository = CompositeNutritionRepository(remote: nil),
-        nutritionResolutionLogger: any NutritionResolutionLogging = NutritionResolutionSystemLogger()
+        nutritionPipeline: NutritionPipelineV2 = .production(remoteProvider: nil)
     ) {
         preparedImage = image
         self.analyzers = analyzers
         self.repository = repository
-        self.nutritionRepository = nutritionRepository
-        self.nutritionResolutionLogger = nutritionResolutionLogger
+        nutritionV2 = AnalysisNutritionV2Adapter(pipeline: nutritionPipeline)
+        nutritionV2.onChange = { [weak self] in self?.applyNutritionV2Projection() }
     }
 
     convenience init(
         image: PreparedImage,
         analyzer: any FoodImageAnalyzer,
         repository: SwiftDataRepository?,
-        nutritionRepository: any NutritionRepository = CompositeNutritionRepository(remote: nil),
-        nutritionResolutionLogger: any NutritionResolutionLogging = NutritionResolutionSystemLogger()
+        nutritionPipeline: NutritionPipelineV2 = .production(remoteProvider: nil)
     ) {
         self.init(
             image: image,
             analyzers: FoodImageAnalyzerSet(fast: analyzer, accurate: analyzer),
             repository: repository,
-            nutritionRepository: nutritionRepository,
-            nutritionResolutionLogger: nutritionResolutionLogger
+            nutritionPipeline: nutritionPipeline
         )
     }
 
-    var total: NutritionFacts { candidates.reduce(.zero) { $0.adding($1.nutrition) } }
+    var total: NutritionFacts { nutritionV2.total }
     var foodReviewCount: Int { candidates.filter(\.needsFoodReview).count }
     var portionReviewCount: Int { candidates.filter(\.needsPortionReview).count }
     var nutritionReviewCount: Int { candidates.filter(\.needsNutritionReview).count }
-    var canSave: Bool { !candidates.isEmpty && candidates.allSatisfy { $0.validationMessage == nil } && !isSaving }
+    var canSave: Bool {
+        !candidates.isEmpty
+            && candidates.allSatisfy { candidate in
+                candidate.validationMessage == nil
+                    && nutritionV2.resolution(for: candidate.id)?.state == .resolved
+            }
+            && !isSaving
+    }
     var canAnalyzeAccurately: Bool {
         permitsAccurateAnalysis && mode == .fast && analysisTask == nil && preparedImage != nil
     }
@@ -110,7 +110,10 @@ final class AnalysisCoordinator {
 
     private func run(mode: AnalysisMode) {
         guard analysisTask == nil, let image = preparedImage else { return }
-        cancelNutritionTasks()
+        let nutritionGenerationToCancel = nutritionV2.generationID
+        let nutritionCancellation = Task { [nutritionV2] in
+            await nutritionV2.cancelAndWait(expectedGenerationID: nutritionGenerationToCancel)
+        }
         let analyzer = mode == .fast ? analyzers.fast : analyzers.accurate
         let analysisID = UUID()
         currentAnalysisID = analysisID
@@ -122,12 +125,13 @@ final class AnalysisCoordinator {
             guard let self else { return }
             do {
                 let result = try await analyzer.analyze(image)
+                await nutritionCancellation.value
                 guard !Task.isCancelled, currentAnalysisID == analysisID else { return }
                 candidates = result.candidates
                 warnings = result.warnings
                 if result.isAnalyzable {
                     state = result.isPartial ? .partial : .ready
-                    startNutritionSearches()
+                    startNutritionResolution()
                 } else {
                     state = .unable((result.failureReason ?? .unknown).userMessage)
                 }
@@ -154,10 +158,13 @@ final class AnalysisCoordinator {
     }
 
     func cancel() {
+        let nutritionGenerationToCancel = nutritionV2.generationID
         currentAnalysisID = nil
         analysisTask?.cancel()
         analysisTask = nil
-        cancelNutritionTasks()
+        Task { [nutritionV2] in
+            await nutritionV2.cancelAndWait(expectedGenerationID: nutritionGenerationToCancel)
+        }
         preparedImage = nil
         candidates = []
         warnings = []
@@ -166,56 +173,66 @@ final class AnalysisCoordinator {
         state = .cancelled
     }
     func deleteCandidate(id: UUID) {
-        nutritionTasks[id]?.cancel()
-        nutritionTasks[id] = nil
-        nutritionSearchIDs[id] = nil
+        nutritionV2.delete(candidateID: id)
         candidates.removeAll { $0.id == id }
         invalidCandidateIDs.remove(id)
     }
-    func addCandidate(_ candidate: FoodCandidate) { candidates.append(candidate) }
-    func beginManualEntry() { candidates = []; warnings = []; permitsAccurateAnalysis = false; state = .ready }
+    func addCandidate(_ candidate: FoodCandidate) {
+        candidates.append(candidate)
+        _ = nutritionV2.applyManual(candidate: candidate, nutrition: candidate.nutrition)
+    }
+    func applyManualCandidate(_ candidate: FoodCandidate) {
+        if let index = candidates.firstIndex(where: { $0.id == candidate.id }) {
+            candidates[index] = candidate
+        } else {
+            candidates.append(candidate)
+        }
+        _ = nutritionV2.applyManual(candidate: candidate, nutrition: candidate.nutrition)
+        invalidCandidateIDs.remove(candidate.id)
+    }
+    func beginManualEntry() {
+        candidates = []
+        warnings = []
+        permitsAccurateAnalysis = false
+        state = .ready
+        nutritionV2.startNewGeneration(candidates: [])
+    }
     func updateCandidate(_ candidate: FoodCandidate) {
         guard let index = candidates.firstIndex(where: { $0.id == candidate.id }) else { return }
         let previous = candidates[index]
-        var updated = candidate
-        let nutritionChanged = updated.nutrition != previous.nutrition
-        let lookupChanged = updated.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nutritionChanged = candidate.nutrition != previous.nutrition
+        let identityChanged = candidate.name.trimmingCharacters(in: .whitespacesAndNewlines)
             != previous.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            || updated.portion.estimatedAmount != previous.portion.estimatedAmount
-            || updated.portion.unit != previous.portion.unit
+            || candidate.preparation != previous.preparation
+            || candidate.portion.unit != previous.portion.unit
+        let portionChanged = candidate.portion != previous.portion
 
-        if !nutritionChanged, lookupChanged || previous.needsNutritionReview {
-            updated.nutrition = .zero
-            updated.nutritionSource = .manual
-            updated.nutritionState = .idle
-            updated.nutritionMatches = []
-            updated.nutritionMetadata = nil
-            updated.nutritionErrorMessage = nil
-        } else if !nutritionChanged {
-            updated.nutritionSource = previous.nutritionSource
-            updated.nutritionState = previous.nutritionState
-            updated.nutritionMatches = previous.nutritionMatches
-            updated.nutritionMetadata = previous.nutritionMetadata
-            updated.nutritionErrorMessage = previous.nutritionErrorMessage
-        }
-
-        candidates[index] = updated
+        candidates[index] = candidate
         invalidCandidateIDs.remove(candidate.id)
-        refreshReadyState()
-        if updated.nutritionState == .idle {
-            searchNutrition(candidateID: updated.id)
+        if nutritionChanged {
+            _ = nutritionV2.applyManual(candidate: candidate, nutrition: candidate.nutrition)
+        } else if identityChanged {
+            nutritionV2.resolveCandidate(candidate)
+        } else if portionChanged {
+            nutritionV2.updatePortion(candidate: candidate)
+        } else {
+            nutritionV2.candidates[candidate.id] = candidate
+            nutritionV2.notify()
         }
     }
 
     @discardableResult
     func save(destination: AnalysisSaveDestination, mealType: MealType, eatenAt: Date, existingMeals: [MealEntry]) -> Bool {
         guard !isSaving, !didSave else { return false }
-        invalidCandidateIDs = Set(candidates.compactMap { $0.validationMessage == nil ? nil : $0.id })
-        guard invalidCandidateIDs.isEmpty, !candidates.isEmpty, let repository else { return false }
+        invalidCandidateIDs = Set(candidates.compactMap { candidate in
+            candidate.validationMessage == nil
+                && nutritionV2.resolution(for: candidate.id)?.state == .resolved ? nil : candidate.id
+        })
+        guard invalidCandidateIDs.isEmpty, canSave, let repository else { return false }
         isSaving = true
         defer { isSaving = false }
         do {
-            let foods = candidates.map(makeFood)
+            let foods = try candidates.map(makeFood)
             switch destination {
             case .newMeal:
                 try repository.insertMeal(MealEntry(eatenAt: eatenAt, mealType: mealType,
@@ -233,15 +250,14 @@ final class AnalysisCoordinator {
         }
     }
 
-    private func makeFood(_ candidate: FoodCandidate) -> FoodEntry {
-        FoodEntry(name: candidate.name, category: candidate.category, preparation: candidate.preparation,
-            majorIngredients: candidate.majorIngredients, portion: candidate.portion,
-            nutritionSnapshot: candidate.nutrition, nutritionSource: candidate.nutritionSource,
-            sourceReferenceID: candidate.nutritionMetadata?.referenceID,
-            sourceDisplayName: candidate.nutritionMetadata?.storedDisplayName,
-            analysisConfidence: candidate.confidence,
-            isNutritionOverridden: candidate.nutritionMetadata?.selectionKind != .automatic,
-            isUserEdited: candidate.isUserEdited)
+    private func makeFood(_ candidate: FoodCandidate) throws -> FoodEntry {
+        guard let resolution = nutritionV2.resolution(for: candidate.id) else {
+            throw NutritionV2PersistenceMappingError.unresolved
+        }
+        return try NutritionV2FoodEntrySnapshot(
+            candidate: candidate,
+            resolution: resolution
+        ).makeFoodEntry()
     }
 
 }

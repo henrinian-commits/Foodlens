@@ -31,7 +31,9 @@ struct CandidateEditorView: View {
                     nutrientField("탄수화물 (g)", text: $model.carbohydrate)
                     nutrientField("단백질 (g)", text: $model.protein)
                     nutrientField("지방 (g)", text: $model.fat)
-                    Text("중량 변경 시 영양값은 자동 비례 계산되지 않아요.").font(.footnote).foregroundStyle(.secondary)
+                    Text("확정된 기준 영양정보가 있으면 중량 변경 시 자동으로 다시 계산됩니다.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 if let message = model.errorMessage { Section { Text(message).foregroundStyle(.red) } }
             }

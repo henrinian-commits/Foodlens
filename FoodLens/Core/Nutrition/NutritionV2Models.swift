@@ -21,9 +21,18 @@ struct NutritionResolutionGeneration: Equatable, Hashable, Sendable {
     }
 }
 
+struct NutritionResolutionRunID: Equatable, Hashable, Sendable {
+    let id: UUID
+
+    init(id: UUID = UUID()) {
+        self.id = id
+    }
+}
+
 struct NutritionResolutionRequest: Equatable, Sendable {
     let candidateID: UUID
     let generationID: UUID
+    let runID: UUID
     let revision: Int
     let name: String
     let originalName: String
@@ -33,9 +42,15 @@ struct NutritionResolutionRequest: Equatable, Sendable {
     let majorIngredients: [String]
     let portion: PortionEstimate
 
-    init(candidate: FoodCandidate, generationID: UUID, revision: Int) {
+    init(
+        candidate: FoodCandidate,
+        generationID: UUID,
+        runID: UUID = UUID(),
+        revision: Int
+    ) {
         candidateID = candidate.id
         self.generationID = generationID
+        self.runID = runID
         self.revision = revision
         name = candidate.name
         originalName = candidate.originalName
@@ -50,40 +65,92 @@ struct NutritionResolutionRequest: Equatable, Sendable {
         let normalized = LocalNutritionCatalog.normalizedKey(name)
         return "\(candidateID.uuidString)|\(revision)|\(normalized)|\(portion.unit.rawValue)"
     }
+
+    var remoteIdentity: String {
+        ([name] + searchTerms + [category, preparation] + majorIngredients)
+            .map(LocalNutritionCatalog.normalizedKey)
+            .filter { !$0.isEmpty }
+            .joined(separator: "|")
+    }
+}
+
+enum NutritionResolutionFailureKind: String, Equatable, Sendable {
+    case candidateTimeout
+    case batchTimeout
+    case configuration
+    case network
+    case decoding
+    case invalidInput
+    case resourceUnavailable
+    case missingFinalState
+    case duplicateCandidateResult
+    case invalidFinalState
+    case cancelled
+    case unknown
+}
+
+struct NutritionResolutionFailure: Equatable, Sendable {
+    let kind: NutritionResolutionFailureKind
+    let code: String
+}
+
+enum NutritionV2ResolutionMethod: String, Equatable, Sendable {
+    case automaticLocal
+    case automaticRemote
+    case userSelected
+    case manual
+}
+
+struct NutritionV2SourceMetadata: Equatable, Sendable {
+    let sourceKind: NutritionSource
+    let sourceID: String
+    let officialFoodName: String
+    let sourceDisplayName: String
+    let basis: NutritionBasis
+    let basisNutrition: NutritionFacts
+    let matchedQuery: String
+    let canonicalID: String?
+    let resolutionMethod: NutritionV2ResolutionMethod
+    let resolvedAt: Date
+    let dataVersion: String
 }
 
 struct CandidateNutritionResolution: Equatable, Sendable {
     let candidateID: UUID
     let generationID: UUID
+    let runID: UUID
     let revision: Int
     let state: NutritionV2ResolutionState
-    let nutrition: NutritionFacts
-    let sourceName: String?
-    let sourceID: String?
+    let calculatedNutrition: CalculatedNutrition?
+    let sourceMetadata: NutritionV2SourceMetadata?
     let candidates: [NutritionMatchCandidate]
     let missingModifiers: Set<String>
-    let failureReason: String?
+    let failure: NutritionResolutionFailure?
+
+    var nutrition: NutritionFacts { calculatedNutrition?.estimated ?? .zero }
+    var sourceName: String? { sourceMetadata?.sourceDisplayName }
+    var sourceID: String? { sourceMetadata?.sourceID }
+    var failureReason: String? { failure?.code }
 
     init(
         request: NutritionResolutionRequest,
         state: NutritionV2ResolutionState,
-        nutrition: NutritionFacts = .zero,
-        sourceName: String? = nil,
-        sourceID: String? = nil,
+        calculatedNutrition: CalculatedNutrition? = nil,
+        sourceMetadata: NutritionV2SourceMetadata? = nil,
         candidates: [NutritionMatchCandidate] = [],
         missingModifiers: Set<String> = [],
-        failureReason: String? = nil
+        failure: NutritionResolutionFailure? = nil
     ) {
         candidateID = request.candidateID
         generationID = request.generationID
+        runID = request.runID
         revision = request.revision
         self.state = state
-        self.nutrition = nutrition
-        self.sourceName = sourceName
-        self.sourceID = sourceID
+        self.calculatedNutrition = calculatedNutrition
+        self.sourceMetadata = sourceMetadata
         self.candidates = candidates
         self.missingModifiers = missingModifiers
-        self.failureReason = failureReason
+        self.failure = failure
     }
 
     static func unresolved(_ request: NutritionResolutionRequest) -> Self {
@@ -120,10 +187,15 @@ struct RemoteNutritionResponse: Equatable, Sendable {
 }
 
 enum RemoteNutritionProviderError: Error, Equatable, Sendable {
-    case unavailable
+    case configuration
+    case network
+    case decoding
     case timedOut
+    case unavailable
+    case resourceUnavailable
 }
 
 protocol RemoteNutritionProvider: Sendable {
+    /// Implementations must bound resource use and propagate Task cancellation to the underlying request.
     func search(_ request: NutritionResolutionRequest) async throws -> RemoteNutritionResponse
 }

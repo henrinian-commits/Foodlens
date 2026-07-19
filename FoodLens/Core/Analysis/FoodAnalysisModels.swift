@@ -204,6 +204,9 @@ struct FoodCandidate: Identifiable, Equatable, Sendable {
         case .unitMismatch: "중량 단위를 확인해 주세요."
         case .configurationError: nutritionErrorMessage ?? "식약처 검색 설정을 확인해 주세요."
         case .networkError: nutritionErrorMessage ?? "영양정보 서버에 연결하지 못했어요."
+        case .timeout: nutritionErrorMessage ?? "영양정보 검색 시간이 초과됐어요."
+        case .resourceUnavailable: nutritionErrorMessage ?? "잠시 후 다시 검색해 주세요."
+        case .cancelled: nutritionErrorMessage ?? "영양정보 검색을 취소했어요."
         case .manual: "직접 입력한 영양정보예요."
         }
     }

@@ -8,6 +8,7 @@ struct AnalysisResultView: View {
     @State private var nutritionCandidate: FoodCandidate?
     @State private var showsAddEditor = false
     @State private var showsSave = false
+    @State private var forcesManualNutritionEntry = false
 
     var body: some View {
         NavigationStack {
@@ -28,16 +29,25 @@ struct AnalysisResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("취소") { coordinator.cancel(); onFinish() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { validateAndSave() }.disabled(coordinator.candidates.isEmpty)
+                    Button("저장") { validateAndSave() }.disabled(!coordinator.canSave)
                 }
             }
-            .sheet(item: $editingCandidate) { candidate in
-                CandidateEditorView(candidate: candidate, onSave: coordinator.updateCandidate)
+            .sheet(item: $editingCandidate, onDismiss: {
+                forcesManualNutritionEntry = false
+            }) { candidate in
+                CandidateEditorView(candidate: candidate) { edited in
+                    if forcesManualNutritionEntry {
+                        coordinator.applyManualCandidate(edited)
+                    } else {
+                        coordinator.updateCandidate(edited)
+                    }
+                }
             }
             .sheet(item: $nutritionCandidate) { candidate in
                 NutritionSelectionView(coordinator: coordinator, candidate: candidate) { manualCandidate in
                     Task { @MainActor in
                         await Task.yield()
+                        forcesManualNutritionEntry = true
                         editingCandidate = manualCandidate
                     }
                 }
@@ -152,7 +162,10 @@ struct AnalysisResultView: View {
                 HStack {
                     Button("음식·중량 편집") { editingCandidate = candidate }
                         .buttonStyle(.bordered).frame(minHeight: 44)
-                    Button(nutritionActionTitle(candidate)) { nutritionCandidate = candidate }
+                    Button(nutritionActionTitle(candidate)) {
+                        coordinator.beginNutritionEditing(candidateID: candidate.id)
+                        nutritionCandidate = candidate
+                    }
                         .buttonStyle(.bordered).frame(minHeight: 44)
                     Spacer()
                     Button("삭제", role: .destructive) { coordinator.deleteCandidate(id: candidate.id) }.frame(minHeight: 44)
@@ -182,6 +195,9 @@ struct AnalysisResultView: View {
         case .unitMismatch: "arrow.left.arrow.right"
         case .notFound: "magnifyingglass"
         case .networkError: "wifi.exclamationmark"
+        case .timeout: "clock.badge.exclamationmark"
+        case .resourceUnavailable: "hourglass.badge.exclamationmark"
+        case .cancelled: "xmark.circle"
         case .configurationError: "gear.badge.xmark"
         default: "exclamationmark.circle"
         }

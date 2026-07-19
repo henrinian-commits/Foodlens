@@ -34,18 +34,18 @@ struct CaptureFlowView: View {
     let repository: SwiftDataRepository?
     let existingMeals: [MealEntry]
     let analyzers: FoodImageAnalyzerSet
-    let nutritionRepository: any NutritionRepository
+    let nutritionPipeline: NutritionPipelineV2
 
     private let guidancePreference = CaptureGuidancePreference()
 
     init(
         analyzers: FoodImageAnalyzerSet = .mock,
-        nutritionRepository: any NutritionRepository = CompositeNutritionRepository(remote: nil),
+        nutritionPipeline: NutritionPipelineV2 = .production(remoteProvider: nil),
         repository: SwiftDataRepository? = nil,
         existingMeals: [MealEntry] = []
     ) {
         self.analyzers = analyzers
-        self.nutritionRepository = nutritionRepository
+        self.nutritionPipeline = nutritionPipeline
         self.repository = repository
         self.existingMeals = existingMeals
     }
@@ -56,7 +56,7 @@ struct CaptureFlowView: View {
                 AnalysisFlowView(
                     image: analysisImage,
                     analyzers: analyzers,
-                    nutritionRepository: nutritionRepository,
+                    nutritionPipeline: nutritionPipeline,
                     repository: repository,
                     existingMeals: existingMeals
                 ) {

@@ -33,10 +33,22 @@ struct LocalNutritionCatalog: Sendable {
         }
     }
 
-    enum LoadError: Error, Equatable {
+    enum LoadError: Error, Equatable, Sendable {
         case missingResource
+        case malformedJSON
         case unsupportedSchema
         case invalidRecord(String)
+        case duplicateCanonicalID(String)
+
+        var logCode: String {
+            switch self {
+            case .missingResource: "missing_resource"
+            case .malformedJSON: "malformed_json"
+            case .unsupportedSchema: "unsupported_schema"
+            case .invalidRecord: "invalid_record"
+            case .duplicateCanonicalID: "duplicate_canonical_id"
+            }
+        }
     }
 
     enum Lookup: Equatable, Sendable {
@@ -50,8 +62,14 @@ struct LocalNutritionCatalog: Sendable {
     private let recordsByName: [String: [Record]]
 
     init(data: Data) throws {
-        let document = try JSONDecoder().decode(Document.self, from: data)
+        let document: Document
+        do {
+            document = try JSONDecoder().decode(Document.self, from: data)
+        } catch {
+            throw LoadError.malformedJSON
+        }
         guard document.schemaVersion == 1 else { throw LoadError.unsupportedSchema }
+        var canonicalIDs = Set<String>()
         for record in document.records {
             guard !record.canonicalID.isEmpty,
                   !record.canonicalName.isEmpty,
@@ -64,6 +82,9 @@ struct LocalNutritionCatalog: Sendable {
                   !record.sourceID.isEmpty,
                   record.dataVersion == document.dataVersion else {
                 throw LoadError.invalidRecord(record.canonicalID)
+            }
+            guard canonicalIDs.insert(record.canonicalID).inserted else {
+                throw LoadError.duplicateCanonicalID(record.canonicalID)
             }
         }
         dataVersion = document.dataVersion
@@ -128,3 +149,32 @@ struct LocalNutritionCatalog: Sendable {
 }
 
 private final class LocalNutritionCatalogBundleToken {}
+
+enum LocalNutritionCatalogAvailability: Sendable {
+    case available(LocalNutritionCatalog)
+    case unavailable(LocalNutritionCatalog.LoadError)
+}
+
+enum LocalNutritionCatalogLoader {
+    static func load(data: Data?) -> LocalNutritionCatalogAvailability {
+        guard let data else { return .unavailable(.missingResource) }
+        do {
+            return .available(try LocalNutritionCatalog(data: data))
+        } catch let error as LocalNutritionCatalog.LoadError {
+            return .unavailable(error)
+        } catch {
+            return .unavailable(.malformedJSON)
+        }
+    }
+
+    static func bundled(bundle: Bundle? = nil) -> LocalNutritionCatalogAvailability {
+        let resolvedBundle = bundle ?? Bundle(for: LocalNutritionCatalogBundleToken.self)
+        guard let url = resolvedBundle.url(
+            forResource: "LocalNutritionCatalog.v1",
+            withExtension: "json"
+        ), let data = try? Data(contentsOf: url) else {
+            return .unavailable(.missingResource)
+        }
+        return load(data: data)
+    }
+}

@@ -77,7 +77,7 @@ DTO는 식품 코드·명칭·분류·DB 구분·대표명·업체·출처·기�
 
 ## 검증 상태
 
-- 전체 자동 테스트: 213개 통과, live 계약 1개 기본 skip, 실패 0
+- 전체 자동 테스트: 286개 통과, live 계약 1개 기본 skip, 실패 0
 - 공식 JSON fixture DTO 계약 통과
 - 실제 비개인 식약처 검색 6개 계약 test 통과, decode·정규화·매칭 통과
 - Debug test build 성공
@@ -91,15 +91,22 @@ DTO는 식품 코드·명칭·분류·DB 구분·대표명·업체·출처·기�
 Metadata extraction skipped. No AppIntents.framework dependency found.
 ```
 
-## NutritionPipelineV2 병렬 개발
+## NutritionPipelineV2 Production 전환
 
-- production UI와 기존 nutrition pipeline에는 연결하지 않은 독립 코어다.
-- 감사 결과 기존 경로는 분석 완료·후보 편집·선택 화면 재검색에서 후보별 Task를 만들며, 상태가 `FoodCandidate`와 Coordinator Task 사전에 분산돼 있었다. 검색 ID는 있지만 분석 generation과 편집 revision 검증이 없고 선택 취소가 이전 후보 사본을 복원해 stale 결과 경쟁 가능성이 있었다.
-- V2는 `CandidateNutritionResolution`만 영양 상태를 소유하고 candidate ID, generation ID, revision이 모두 일치할 때만 결과를 적용한다.
-- 단일 batch가 local miss만 remote로 보내며 remote 동시 실행은 최대 2개, 후보 deadline은 10초, batch deadline은 15초다. 성공·빈 결과·오류·timeout·취소는 모두 최종 상태를 반환한다.
-- `LocalNutritionCatalog.v1.json`은 schema/data version과 공식 출처 ID를 가진 12개 golden record를 포함한다. 흰쌀밥·바나나·생달걀·삶은 달걀은 remote 호출 없이 해결된다.
-- V2 Coordinator golden 통합 테스트 15개가 local/remote 혼합, 중복 요청 제거, 선택 강제, 단위 불일치, 빈 결과, 오류, timeout, 취소, stale generation/revision, 동시성 상한, 20회 반복에서 `resolving` 0개를 검증한다.
-- 현재 단계에서는 `AnalysisResultView`, Gemini, 저장 모델과 production 동작을 변경하지 않는다.
+- Production 영양 실행 경로는 `AppContainer`가 조립한 `NutritionPipelineV2` 하나만 사용한다. `CaptureFlowView`와 `AnalysisFlowView`는 같은 인스턴스를 전달하고 `AnalysisCoordinator`의 Production adapter가 batch 실행과 상태를 소유한다.
+- 기존 후보별 `nutritionTasks`, search ID, legacy Seed/Matcher 실행, legacy spinner cleanup과 선택 적용 경로는 Production에서 비활성화했다. View는 상태를 표시하고 Coordinator action만 전달하며 lifecycle callback에서 영양 검색을 시작하지 않는다.
+- V2는 `CandidateNutritionResolution`만 영양 상태를 소유한다. generation과 initial batch handle은 전체 분석 생명주기만 소유하고, 각 후보는 독립된 search revision, portion revision, attempt ID와 candidate Task를 소유한다.
+- 분석 완료 시 candidate UUID를 유지한 새 generation을 만들고 local preflight final을 즉시 표시한 뒤 miss만 initial remote batch로 보낸다. 후보 하나가 변경돼도 initial batch를 취소하지 않으며, generation·candidate ID·search revision·attempt ID가 일치하는 후보 결과만 개별 적용한다.
+- 음식명·조리법·단위 편집은 search revision과 해당 후보 attempt만 교체해 후보 하나만 다시 resolve한다. 중량 변경은 search attempt를 유지하고 portion revision만 증가시킨다. 이미 resolved이면 즉시 재계산하고, resolving이면 도착한 basis를 최신 portion으로 계산하므로 remote를 다시 호출하지 않는다.
+- 후보 선택·직접 입력·삭제는 해당 후보 attempt만 무효화한다. 수정되지 않은 후보의 initial batch waiter와 결과 적용은 유지된다. 편집 취소는 final snapshot을 검색 없이 복원하고, resolving snapshot은 새 후보 attempt로 해당 후보만 다시 resolve한다.
+- 정밀 재분석, 다른 사진, 새 Gemini 결과와 화면 취소만 generation 전체를 무효화한다. 취소 시작 전에 캡처한 generation token만 정리하므로 이전 cleanup이 새 generation을 취소하지 않는다.
+- 사용자 후보 선택은 `userSelected`, 직접 입력은 `manual` metadata로 resolved 처리한다. 두 경로 모두 override true이며 카드와 식사 합계를 즉시 갱신한다.
+- deadline은 registry waiter와 batch continuation을 종료한다. 후보 10초, batch 15초 뒤 완료 결과를 보존하고 미완료 후보만 timeout 처리한다. timeout·취소 시 entry, pending key, waiter와 scheduler slot은 즉시 0으로 분리한다.
+- 비협조 underlying provider Task는 상한 4개의 actor tombstone tracker가 소유한다. 한도 또는 동일 검색 tombstone에 걸린 새 요청은 `resourceUnavailable` 최종 상태가 된다.
+- `LocalNutritionCatalog.v1.json`은 공식 출처 ID가 있는 12개 record를 포함한다. 흰쌀밥·바나나·생달걀·삶은 달걀은 remote 호출 없이 해결된다. catalog 오류는 remote fallback 또는 configuration 최종 상태로 격리한다.
+- resolved 결과는 source kind/ID/공식명/display name/basis 영양/검색어/canonical ID/해결 방식/시각/data version을 보존하고 기존 `FoodEntry` snapshot에 매핑한다. 미확정 상태는 저장하지 않는다.
+- V2 관련 테스트 88개가 core golden/hardening과 실제 `AnalysisCoordinator` Production adapter의 local/remote/선택/직접입력/편집/재분석/취소/저장 재개방을 검증한다. 이 중 후보 소유권 회귀 13개는 A/B/C 동시 resolving에서 이름·단위·중량·선택·manual·삭제·편집 취소와 20회 mutation을 검증한다. 수정되지 않은 후보와 중량 변경 후보의 provider 호출은 각각 1회이고 종료 후 resolving, registry entry, pending key, scheduler slot, waiter와 tombstone 잔존은 0개다.
+- `SchemaV1`, Gemini, MFDS endpoint와 매칭 점수는 변경하지 않았다. 실기기 Debug의 실제 Gemini→MFDS→선택→저장은 아직 검증 전이다.
 
 ## 다음 단계
 

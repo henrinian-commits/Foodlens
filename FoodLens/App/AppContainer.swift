@@ -10,21 +10,21 @@ struct AppContainer {
     let runtime: Runtime
     let repository: SwiftDataRepository?
     let foodImageAnalyzers: FoodImageAnalyzerSet
-    let nutritionRepository: any NutritionRepository
+    let nutritionPipeline: NutritionPipelineV2
 
     @MainActor
     static func live(modelContainer: ModelContainer) -> AppContainer {
         AppContainer(runtime: .live,
             repository: SwiftDataRepository(modelContext: modelContainer.mainContext),
             foodImageAnalyzers: makeLiveAnalyzers(),
-            nutritionRepository: makeNutritionRepository())
+            nutritionPipeline: makeNutritionPipeline())
     }
 
     static let preview = AppContainer(
         runtime: .preview,
         repository: nil,
         foodImageAnalyzers: .mock,
-        nutritionRepository: CompositeNutritionRepository(remote: nil)
+        nutritionPipeline: makePreviewNutritionPipeline()
     )
 
     private static func makeLiveAnalyzers() -> FoodImageAnalyzerSet {
@@ -52,13 +52,37 @@ struct AppContainer {
 #endif
     }
 
-    private static func makeNutritionRepository() -> any NutritionRepository {
+    private static func makeNutritionPipeline() -> NutritionPipelineV2 {
+        let tracker = NutritionOrphanTaskTracker(maximumTasks: 4)
+        let registry = NutritionInFlightRegistry(
+            maximumProviderConcurrency: 2,
+            orphanTracker: tracker
+        )
 #if DEBUG
         let remote = try? MFDSNutritionRepository(configuration: MFDSConfiguration.debug())
-        return CompositeNutritionRepository(remote: remote)
+        let provider = remote.map { MFDSRemoteNutritionProviderV2(repository: $0) }
 #else
-        return CompositeNutritionRepository(remote: nil)
+        let provider: MFDSRemoteNutritionProviderV2? = nil
 #endif
+        return .production(
+            remoteProvider: provider,
+            clock: ContinuousNutritionPipelineClock(),
+            inFlightRegistry: registry
+        )
+    }
+
+    private static func makePreviewNutritionPipeline() -> NutritionPipelineV2 {
+        guard let catalog = try? LocalNutritionCatalog.bundled() else {
+            return .production(
+                remoteProvider: StubNutritionProvider(),
+                clock: StubNutritionPipelineClock()
+            )
+        }
+        return NutritionPipelineV2(
+            catalog: catalog,
+            remoteProvider: StubNutritionProvider(),
+            clock: StubNutritionPipelineClock()
+        )
     }
 }
 

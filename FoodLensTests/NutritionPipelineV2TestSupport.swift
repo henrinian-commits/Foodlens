@@ -36,7 +36,13 @@ enum NutritionPipelineV2TestSupport {
         _ name: String,
         id: String = UUID().uuidString,
         unit: PortionUnit = .gram,
+        basisAmount: Double = 100,
         kcal: Double = 200,
+        carbohydrate: Double = 20,
+        protein: Double = 10,
+        fat: Double = 5,
+        sourceName: String = "Stub MFDS",
+        dataVersion: String = "test-v1",
         commercial: Bool = false
     ) -> NutritionMatchCandidate {
         NutritionMatchCandidate(
@@ -47,18 +53,18 @@ enum NutritionPipelineV2TestSupport {
             dataGroup: "테스트",
             dataClass: commercial ? "상용제품" : "품목대표",
             makerName: commercial ? "테스트 브랜드" : "",
-            sourceName: "Stub MFDS",
+            sourceName: sourceName,
             sourceCode: "stub",
-            basis: NutritionBasis(amount: 100, unit: unit),
+            basis: NutritionBasis(amount: basisAmount, unit: unit),
             nutritionPerBasis: NutritionFacts(
                 energyKcal: kcal,
-                carbohydrateGrams: 20,
-                proteinGrams: 10,
-                fatGrams: 5
+                carbohydrateGrams: carbohydrate,
+                proteinGrams: protein,
+                fatGrams: fat
             ),
             servingReference: "",
             foodWeight: "",
-            dataDate: "",
+            dataDate: dataVersion,
             score: 100,
             reasons: [.exactName, .validBasis]
         )
@@ -75,13 +81,15 @@ enum NutritionPipelineV2TestSupport {
         )
     }
 
+    @discardableResult
     static func waitUntil(
         iterations: Int = 2_000,
         _ condition: @escaping () async -> Bool
-    ) async {
+    ) async -> Bool {
         for _ in 0..<iterations {
-            if await condition() { return }
+            if await condition() { return true }
             await Task.yield()
         }
+        return false
     }
 }

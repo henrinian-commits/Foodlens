@@ -69,10 +69,10 @@ final class NutritionIntegrationTests: XCTestCase {
         let remoteCallCount = await remote.callCount()
         XCTAssertEqual(remoteCallCount, 0)
         XCTAssertEqual(rice.nutritionSource, .seed)
-        XCTAssertEqual(rice.selectedNutritionCandidateID, "seed:흰밥")
-        XCTAssertEqual(rice.nutrition.energyKcal, 296)
-        XCTAssertEqual(rice.nutrition.carbohydrateGrams, 65.4)
-        XCTAssertEqual(rice.nutrition.proteinGrams, 5.4)
+        XCTAssertEqual(rice.selectedNutritionCandidateID, "D301-022000000-0001")
+        XCTAssertEqual(rice.nutrition.energyKcal, 332)
+        XCTAssertEqual(rice.nutrition.carbohydrateGrams, 74.7)
+        XCTAssertEqual(rice.nutrition.proteinGrams, 6.7)
         XCTAssertEqual(rice.nutrition.fatGrams, 0.6)
         XCTAssertFalse(rice.needsFoodReview)
         XCTAssertFalse(rice.needsPortionReview)
@@ -146,10 +146,10 @@ final class NutritionIntegrationTests: XCTestCase {
         await waitUntil { coordinator.candidates.first?.nutritionState == .resolved }
 
         let callCount = await repository.callCount()
-        XCTAssertEqual(callCount, 2)
-        XCTAssertEqual(coordinator.candidates.first?.nutritionSource, .mfds)
-        XCTAssertEqual(coordinator.candidates.first?.nutrition.energyKcal, 296)
-        XCTAssertEqual(coordinator.total.energyKcal, 296)
+        XCTAssertEqual(callCount, 1)
+        XCTAssertEqual(coordinator.candidates.first?.nutritionSource, .seed)
+        XCTAssertEqual(coordinator.candidates.first?.nutrition.energyKcal, 332)
+        XCTAssertEqual(coordinator.total.energyKcal, 332)
         XCTAssertFalse(coordinator.candidates[0].needsNutritionReview)
     }
 
@@ -163,7 +163,7 @@ final class NutritionIntegrationTests: XCTestCase {
         XCTAssertEqual(coordinator.candidates.first?.nutrition, .zero)
     }
 
-    func testNetworkFailurePreservesAlreadyResolvedSeedNutrition() async {
+    func testNetworkFailureDoesNotTrustLegacyEmbeddedNutrition() async {
         var seedCandidate = candidate(name: "배추김치")
         seedCandidate.nutrition = NutritionFacts(
             energyKcal: 18,
@@ -184,11 +184,11 @@ final class NutritionIntegrationTests: XCTestCase {
             if await repository.callCount() > 0 { break }
             await Task.yield()
         }
-        await waitUntil { coordinator.candidates.first?.nutritionState == .resolved }
+        await waitUntil { coordinator.candidates.first?.nutritionState == .networkError }
 
-        XCTAssertEqual(coordinator.candidates.first?.nutrition.energyKcal, 18)
-        XCTAssertEqual(coordinator.candidates.first?.nutritionSource, .seed)
-        XCTAssertFalse(coordinator.candidates[0].needsNutritionReview)
+        XCTAssertEqual(coordinator.candidates.first?.name, "배추김치")
+        XCTAssertEqual(coordinator.candidates.first?.nutrition, .zero)
+        XCTAssertTrue(coordinator.candidates[0].needsNutritionReview)
     }
 
     func testUnitMismatchNeverAppliesNutrition() async {
@@ -263,6 +263,7 @@ final class NutritionIntegrationTests: XCTestCase {
         await waitUntil { coordinator.candidates.first?.nutritionState == .selectionRequired }
         let original = coordinator.candidates[0]
 
+        coordinator.beginNutritionEditing(candidateID: original.id)
         coordinator.searchNutrition(candidateID: original.id, searchTerm: "다른 검색어")
         coordinator.restoreCandidate(original)
         XCTAssertEqual(coordinator.candidates[0], original)
@@ -278,7 +279,9 @@ final class NutritionIntegrationTests: XCTestCase {
             image: preparedImage,
             analyzer: NutritionAnalyzerStub(candidate: analysisCandidate),
             repository: swiftData,
-            nutritionRepository: repository
+            nutritionPipeline: .production(
+                remoteProvider: MFDSRemoteNutritionProvider(repository: repository)
+            )
         )
     }
 
